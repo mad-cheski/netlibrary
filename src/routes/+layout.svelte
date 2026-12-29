@@ -37,6 +37,7 @@
 		Netlibrary explains protocols in plain language. The RFCs are the authority: if this site and an
 		RFC disagree, trust the RFC.
 	</p>
+	<p class="author">© 2026 by Lou Walecheski (<a href="https://github.com/mad-cheski" rel="author">github.com/mad-cheski</a>)</p>
 </footer>
 
 <style>
@@ -112,5 +113,9 @@
 
 	footer p {
 		max-width: var(--measure);
+	}
+
+	.author {
+		margin-top: 0.75rem;
 	}
 </style>
