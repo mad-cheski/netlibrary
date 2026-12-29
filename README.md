@@ -19,6 +19,12 @@ Needs Node 22.18 or newer. Run `npm install` once before anything else.
 | `npm run check:citations`            | Checks online that cited RFC sections exist and are current |
 | `npm run build`                      | Writes the static site to `build/`                        |
 
+## Publishing
+
+Every push to `master` runs the type check, the tests, the C examples and the build. If they all pass, GitHub Pages
+publishes the result at [netlibrary.mad-cheski.net](https://netlibrary.mad-cheski.net). Pull requests run the same checks
+without publishing. The steps are in `.github/workflows/site.yml`.
+
 ## Adding a protocol
 
 1. Run `npm run new -- igmp IGMP internet`.
