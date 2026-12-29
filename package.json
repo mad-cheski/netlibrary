@@ -1,0 +1,37 @@
+{
+	"name": "netlibrary",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": "^22.18.0 || >=24"
+	},
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"test": "vitest run --exclude tests/c-examples.test.ts",
+		"test:c": "vitest run tests/c-examples.test.ts",
+		"check:citations": "node scripts/check-citations.ts",
+		"new": "node scripts/new-protocol.ts"
+	},
+	"devDependencies": {
+		"@fontsource-variable/atkinson-hyperlegible-mono": "^6.0.0",
+		"@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+		"@sveltejs/adapter-static": "^4.0.2",
+		"@sveltejs/kit": "^3.7.0",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
+		"@types/node": "^26.6.12",
+		"mdsvex": "^1.2.0",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
+		"typescript": "^6.0.3",
+		"vite": "^8.4.6",
+		"vitest": "^5.1.2"
+	}
+}

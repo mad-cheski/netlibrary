@@ -1,0 +1,238 @@
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+@import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css';
+
+/*
+ * Colors follow the pairs in a T568B network cable. Each layer owns one pair:
+ * solid for its main protocol, white-striped for the protocol that supports it.
+ */
+:root {
+	color-scheme: light dark;
+
+	--sheet: light-dark(#ffffff, #101a24);
+	--panel: light-dark(#eef3f7, #182635);
+	--ink: light-dark(#13212e, #e8eff5);
+	--ink-soft: light-dark(#4a5b6a, #a9bac9);
+	--rule: light-dark(#cbd6df, #30445a);
+
+	--orange: light-dark(#b34700, #ff9b57);
+	--orange-tint: light-dark(#ffeadb, #40291b);
+	--blue: light-dark(#1b57b8, #7fb0ff);
+	--blue-tint: light-dark(#e1ecff, #1a3152);
+	--green: light-dark(#1a7340, #6fd391);
+	--green-tint: light-dark(#dcf3e3, #173a29);
+	--brown: light-dark(#6d4a3a, #cdb09c);
+	--brown-tint: light-dark(#efe6e0, #362b25);
+
+	--sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+	--mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+
+	--text-small: 0.9rem;
+	--text-lead: 1.25rem;
+	--text-h3: 1.25rem;
+	--text-h2: 1.9rem;
+	--text-h1: clamp(2.4rem, 1.7rem + 2.6vw, 3.9rem);
+
+	--measure: 68ch;
+	--page: 78rem;
+	--gutter: clamp(1rem, 4vw, 2.5rem);
+}
+
+[data-layer='link'] {
+	--wire: var(--orange);
+	--wire-tint: var(--orange-tint);
+}
+
+[data-layer='internet'] {
+	--wire: var(--blue);
+	--wire-tint: var(--blue-tint);
+}
+
+[data-layer='transport'] {
+	--wire: var(--green);
+	--wire-tint: var(--green-tint);
+}
+
+[data-layer='application'] {
+	--wire: var(--brown);
+	--wire-tint: var(--brown-tint);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-padding-top: 1.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
+body {
+	margin: 0;
+	background: var(--sheet);
+	color: var(--ink);
+	font-family: var(--sans);
+	font-size: 1.0625rem;
+	line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+	margin: 0;
+	line-height: 1.15;
+	text-wrap: balance;
+}
+
+h1 {
+	font-size: var(--text-h1);
+	font-weight: 750;
+	letter-spacing: -0.025em;
+}
+
+h2 {
+	font-size: var(--text-h2);
+	font-weight: 700;
+	letter-spacing: -0.015em;
+}
+
+h3 {
+	font-size: var(--text-h3);
+	font-weight: 700;
+}
+
+p {
+	margin: 0;
+	text-wrap: pretty;
+}
+
+a {
+	color: inherit;
+	text-decoration-color: var(--wire, currentcolor);
+	text-decoration-thickness: 0.1em;
+	text-underline-offset: 0.18em;
+}
+
+a:hover {
+	text-decoration-thickness: 0.18em;
+}
+
+:focus-visible {
+	outline: 3px solid var(--wire, var(--blue));
+	outline-offset: 3px;
+	border-radius: 2px;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+	padding: 0.65rem 1rem 0.65rem 0;
+	border-bottom: 1px solid var(--rule);
+	text-align: left;
+	vertical-align: top;
+}
+
+thead th {
+	border-bottom: 2px solid var(--ink);
+	font-size: var(--text-small);
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* The table row a search result or link points to. */
+tr.is-target {
+	background: var(--wire-tint);
+	box-shadow: -0.5rem 0 0 var(--wire);
+}
+
+/* Code blocks, whose markup is generated from Markdown. */
+code {
+	font-family: var(--mono);
+	font-size: 0.93em;
+}
+
+.twinkleplop-block {
+	margin: 1.25rem 0;
+}
+
+.twinkleplop-title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.45rem 1.1rem;
+	background: var(--ink);
+	color: var(--sheet);
+	font-family: var(--mono);
+	font-weight: 600;
+}
+
+pre {
+	margin: 1.25rem 0;
+	padding: 1rem 1.1rem;
+	overflow-x: auto;
+	background: var(--panel);
+	font-size: 0.95rem;
+	line-height: 1.55;
+	tab-size: 4;
+}
+
+.twinkleplop-block pre {
+	margin: 0;
+}
+
+.copy {
+	padding: 0.15rem 0.7rem;
+	border: 1px solid currentcolor;
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+	font: 600 var(--text-small) var(--sans);
+	cursor: pointer;
+}
+
+.copy:hover {
+	background: var(--sheet);
+	color: var(--ink);
+}
+
+.copy:focus-visible {
+	outline-color: currentcolor;
+}
+
+.tok.comment {
+	color: var(--ink-soft);
+	font-style: italic;
+}
+
+.tok.keyword {
+	color: var(--blue);
+	font-weight: 600;
+}
+
+.tok:is(.string, .string_escape, .number) {
+	color: var(--orange);
+}
+
+.tok.function {
+	font-weight: 650;
+}

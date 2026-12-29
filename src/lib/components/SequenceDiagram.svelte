@@ -1,0 +1,161 @@
+<script lang="ts">
+	import type { Citation } from '#lib/content/types.ts';
+	import Diagram from './Diagram.svelte';
+	import LinkedText from './LinkedText.svelte';
+
+	interface Step {
+		from: 'left' | 'right';
+		message: string;
+		/** Plain explanation of what happens at this step. */
+		note: string;
+		/** Stops the arrow midway: the packet does not reach the other side. */
+		stopped?: boolean;
+		/** State of each side after this step. Leave out the right one if it has none. */
+		states?: [left: string, right?: string];
+	}
+
+	interface Props {
+		left: string;
+		right: string;
+		steps: Step[];
+		/** Read aloud before each state, if it is not the state of the side itself. One per side, or one for both. */
+		stateLabel?: string | [left: string, right: string];
+		caption: string;
+		cites: Citation[];
+	}
+
+	let { left, right, steps, stateLabel, caption, cites }: Props = $props();
+
+	const stateLabels = $derived(
+		Array.isArray(stateLabel)
+			? stateLabel
+			: [left, right].map((side) => stateLabel ?? `${side} is now in state`)
+	);
+</script>
+
+<Diagram {caption} {cites}>
+	<div class="heads" aria-hidden="true">
+		<span>{left}</span>
+		<span>{right}</span>
+	</div>
+	<ol>
+		{#each steps as step, i (i)}
+			<li class={[step.from, step.stopped && 'stopped']}>
+				<span class="visually-hidden">From {step.from === 'left' ? left : right}:</span>
+				<strong><LinkedText text={step.message} /></strong>
+				<span class="arrow" aria-hidden="true"></span>
+				<span class="note"><LinkedText text={step.note} /></span>
+				{#if step.states}
+					<span class="states">
+						{#each step.states as state, side (side)}
+							<span>
+								<span class="visually-hidden">{stateLabels[side]}</span>
+								<LinkedText text={state ?? ''} />
+							</span>
+						{/each}
+					</span>
+				{/if}
+			</li>
+		{/each}
+	</ol>
+</Diagram>
+
+<style>
+	.heads {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.heads span {
+		max-width: 45%;
+		padding: 0.45rem 0.9rem;
+		background: var(--ink);
+		color: var(--sheet);
+		font-weight: 700;
+		line-height: 1.25;
+	}
+
+	ol {
+		margin: 0 1.5rem;
+		padding: 0.75rem 0;
+		border-inline: 3px solid var(--ink);
+		list-style: none;
+	}
+
+	li {
+		display: grid;
+		gap: 0.35rem;
+		padding: 0.8rem 0;
+		text-align: center;
+	}
+
+	li strong,
+	.note {
+		padding-inline: 1rem;
+	}
+
+	.note {
+		color: var(--ink-soft);
+		font-size: var(--text-small);
+		line-height: 1.4;
+	}
+
+	.states {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-top: 0.2rem;
+	}
+
+	/* Touches the vertical line of the side it describes. */
+	.states > span {
+		padding: 0.2rem 0.6rem;
+		background: var(--wire-tint);
+		font-family: var(--mono);
+		font-size: 0.85rem;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	.arrow {
+		position: relative;
+		height: 3px;
+		margin-block: 0.35rem;
+		background: var(--wire);
+	}
+
+	.arrow::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		width: 14px;
+		height: 16px;
+		background: var(--wire);
+		translate: 0 -50%;
+	}
+
+	.left .arrow::after {
+		right: 0;
+		clip-path: polygon(0 0, 100% 50%, 0 100%);
+	}
+
+	.right .arrow::after {
+		left: 0;
+		clip-path: polygon(100% 0, 0 50%, 100% 100%);
+	}
+
+	.stopped .arrow {
+		width: 55%;
+	}
+
+	.right.stopped .arrow {
+		margin-left: 45%;
+	}
+
+	.stopped .arrow::after {
+		width: 4px;
+		height: 22px;
+		clip-path: none;
+	}
+</style>

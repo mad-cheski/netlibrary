@@ -1,0 +1,12 @@
+/** Addresses inside the site, kept in one place so pages and search agree. */
+export const PROTOCOLS_PATH = '/protocols';
+
+export const protocolPath = (slug: string) => `${PROTOCOLS_PATH}/${slug}`;
+export const fieldAnchor = (id: string) => `field-${id}`;
+const slug = (name: string) =>
+	name
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
+export const codeAnchor = (name: string) => `code-${slug(name)}`;
+export const tableAnchor = (title: string) => `table-${slug(title)}`;
