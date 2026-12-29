@@ -24,7 +24,10 @@ export function readingSection(
 	{ viewport, remaining }: ScrollState
 ): string | undefined {
 	// The last sections may be too short to ever reach the line, so at the end the whole screen counts.
-	const atEnd = remaining <= END_TOLERANCE_PX;
-	const line = atEnd ? viewport : Math.min(viewport * READING_LINE, READING_LINE_MAX_PX);
-	return sections.findLast(({ top }) => top <= line)?.id;
+	if (remaining <= END_TOLERANCE_PX) return sections.findLast(({ top }) => top <= viewport)?.id;
+
+	const line = Math.min(viewport * READING_LINE, READING_LINE_MAX_PX);
+	const reached = sections.filter(({ top }) => top <= line);
+	// After a short section, the next heading can be above the line too. The first one on screen is still being read.
+	return (reached.find(({ top }) => top >= 0) ?? reached.at(-1))?.id;
 }

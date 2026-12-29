@@ -12,6 +12,17 @@ const data: ProtocolData = {
 		{ label: 'Fixed part', value: '240 bytes' },
 		{ label: 'Works with', value: 'IPv4 only' }
 	],
+	outline: [
+		{ id: 'packet', title: 'Inside the packet' },
+		{ id: 'joining', title: 'Getting an address' },
+		{ id: 'lease', title: 'Keeping the address' },
+		{ id: 'moving', title: 'Coming back to another network' },
+		{ id: 'relay', title: 'When the server is on another network' },
+		'header',
+		{ id: 'options', title: 'How options are stored' },
+		{ id: 'security', title: 'No security' },
+		'codes'
+	],
 	headerTitle: 'Message format',
 	headerIntro:
 		'Each row is 32 bits. All messages use the same format, in both directions. The two longest fields are shortened here. Pick a field to read what it does.',
@@ -404,6 +415,10 @@ const data: ProtocolData = {
 		{ rfc: 3927, role: 'Defines the addresses that devices choose without a server.' },
 		{ rfc: 5227, role: 'Defines how to check that an address is free.' },
 		{ rfc: 9915, role: 'Defines DHCP for IPv6, a separate protocol.' }
+	],
+	beej: [
+		'broadcast-packetshello-world',
+		'byte-order'
 	]
 };
 

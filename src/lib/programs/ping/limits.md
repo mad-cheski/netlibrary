@@ -1,0 +1,3 @@
+- **No answer proves little.** Many firewalls discard pings, so a site can work and still not answer.
+- **The reasons are lost.** When a router reports that a host is [unreachable](/protocols/icmp#errors), this program only sees that no reply came.
+- **No data.** The usual ping adds 56 bytes to each request, which also tests whether larger packets arrive whole.

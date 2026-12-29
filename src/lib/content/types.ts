@@ -1,4 +1,5 @@
 import type { Component } from 'svelte';
+import type { BeejSection } from './beej';
 
 /** Points at the exact place in an RFC that supports a statement. */
 export interface Citation {
@@ -62,6 +63,15 @@ export interface Reference {
 	role: string;
 }
 
+/** A section about one subject, written in `<id>.md`. */
+export interface Topic {
+	id: string;
+	title: string;
+}
+
+/** The header and code tables come from the data. Text in `header.md` or `codes.md` goes below them. */
+export type OutlineItem = 'header' | 'codes' | Topic;
+
 /** Everything about a protocol except its prose. */
 export interface ProtocolData {
 	/** Unfinished page: visible with `npm run dev`, left out of the published site. */
@@ -73,6 +83,8 @@ export interface ProtocolData {
 	companion: boolean;
 	summary: string;
 	facts: { label: string; value: string }[];
+	/** The middle of the page, between "Concept" and "References", in the order that explains it best. */
+	outline: OutlineItem[];
 	headerTitle: string;
 	/** Introduces the header diagram. */
 	headerIntro: string;
@@ -81,16 +93,40 @@ export interface ProtocolData {
 	references: Reference[];
 	/** Specifications published outside the RFC series. */
 	otherStandards?: { name: string; note: string }[];
+	/** Sections of Beej's Guide to Network Programming that help with this protocol. */
+	beej?: BeejSection[];
 }
-
-/** Markdown files every protocol must have. */
-export const PROSE_SECTIONS = ['origin', 'concept', 'technical', 'diagrams'] as const;
-export type ProseSection = (typeof PROSE_SECTIONS)[number];
 
 export interface Protocol extends ProtocolData {
 	/** Name of the content folder, used in the address of the page. */
 	slug: string;
-	prose: Record<ProseSection, Component>;
-	/** From the optional `c.md`: how to work with the protocol in C. */
-	c?: Component;
+	/** Its Markdown files, by name without the extension. */
+	prose: Record<string, Component>;
+}
+
+export type SocketId = 'stream' | 'datagram';
+
+/** Everything about a program except its prose. */
+export interface ProgramData {
+	name: string;
+	summary: string;
+	/** Position in the list, from the first program to read. */
+	order: number;
+	socket: SocketId;
+	/** The layer of the first protocol, which gives the page its color. */
+	layer: LayerId;
+	language: 'C' | 'JavaScript';
+	/** Folders of the protocols it uses, with the most important one first. */
+	protocols: string[];
+	/** What happens, one section for each step, and how to run it. */
+	outline: Topic[];
+	/** Sections of Beej's Guide to Network Programming that explain the same calls. */
+	beej: BeejSection[];
+}
+
+export interface Program extends ProgramData {
+	/** Name of its folder, used in the address of the page. */
+	slug: string;
+	/** Its Markdown files, by name without the extension. */
+	prose: Record<string, Component>;
 }

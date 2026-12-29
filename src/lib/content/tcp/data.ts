@@ -12,6 +12,16 @@ const data: ProtocolData = {
 		{ label: 'Header size', value: '20 to 60 bytes' },
 		{ label: 'Unit of data', value: 'Segment' }
 	],
+	outline: [
+		{ id: 'segment', title: 'Inside the packet' },
+		'header',
+		{ id: 'opening', title: 'Opening a connection' },
+		{ id: 'stream', title: 'Sending data' },
+		{ id: 'loss', title: 'When a segment is lost' },
+		{ id: 'speed', title: 'How fast to send' },
+		{ id: 'closing', title: 'Closing a connection' },
+		'codes'
+	],
 	headerTitle: 'Header',
 	headerIntro:
 		'Each row is 32 bits. The first five rows are always present. Pick a field to read what it does.',
@@ -462,6 +472,16 @@ const data: ProtocolData = {
 		{ rfc: 6335, role: 'Divides the ports into three ranges.' },
 		{ rfc: 7323, role: 'Defines window scale and timestamps.' },
 		{ rfc: 9110, role: 'Assigns ports 80 and 443 to HTTP and HTTPS.' }
+	],
+	beej: [
+		'byte-order',
+		'connect',
+		'listen',
+		'sendrecv',
+		'sendall',
+		'close-and-shutdownget-outta-my-face',
+		'a-simple-stream-server',
+		'a-simple-stream-client'
 	]
 };
 

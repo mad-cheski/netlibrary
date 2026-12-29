@@ -1,0 +1,4 @@
+- **The end is a guess.** If the connection breaks in the middle, part of the page can be missing without notice. A real client compares the size with `Content-Length`. The HTTP page shows [how to find the end of a message](/protocols/http#ending).
+- **Chunks are not joined.** Many servers send the page in pieces with the size in front, so you will see lines such as `22f` between the text.
+- **No time limit.** `connect()` can wait for two minutes, and if the server accepts and then says nothing, `recv()` waits forever.
+- **Nothing is encrypted.** Everybody on the way can read it. The [HTTPS GET](/programs/https-get) program solves that.

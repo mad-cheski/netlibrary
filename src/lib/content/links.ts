@@ -1,7 +1,9 @@
 /** Addresses inside the site, kept in one place so pages and search agree. */
 export const PROTOCOLS_PATH = '/protocols';
+export const PROGRAMS_PATH = '/programs';
 
 export const protocolPath = (slug: string) => `${PROTOCOLS_PATH}/${slug}`;
+export const programPath = (slug: string) => `${PROGRAMS_PATH}/${slug}`;
 export const fieldAnchor = (id: string) => `field-${id}`;
 const slug = (name: string) =>
 	name

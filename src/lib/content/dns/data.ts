@@ -12,6 +12,17 @@ const data: ProtocolData = {
 		{ label: 'Header size', value: '12 bytes' },
 		{ label: 'Longest name', value: '253 characters' }
 	],
+	outline: [
+		{ id: 'packet', title: 'Inside the packet' },
+		{ id: 'lookup', title: 'What your device does' },
+		{ id: 'resolver', title: 'What the resolver does' },
+		{ id: 'missing', title: 'When the name does not exist' },
+		'header',
+		{ id: 'names', title: 'Names inside a message' },
+		{ id: 'size', title: 'When the reply is too long' },
+		{ id: 'security', title: 'Security' },
+		'codes'
+	],
 	headerTitle: 'Message format',
 	headerIntro:
 		'Each row is 32 bits. Questions and replies use the same format. Pick a field to read what it does.',
@@ -417,6 +428,11 @@ const data: ProtocolData = {
 		{ rfc: 9460, role: 'Defines the HTTPS record.' },
 		{ rfc: 9499, role: 'Collects the terms used in DNS.' },
 		{ rfc: 9609, role: 'Describes how a resolver finds the root servers.' }
+	],
+	beej: [
+		'getaddrinfoprepare-to-launch',
+		'getaddrinfoman',
+		'byte-order'
 	]
 };
 

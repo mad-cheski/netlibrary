@@ -1,10 +1,12 @@
 <script lang="ts">
 	import BitGrid from '#lib/components/BitGrid.svelte';
+	import EntryList from '#lib/components/EntryList.svelte';
 	import FieldDetail from '#lib/components/FieldDetail.svelte';
 	import { resetScroll } from '#lib/components/reset-scroll.ts';
 	import Wire from '#lib/components/Wire.svelte';
 	import { LAYERS } from '#lib/content/layers.ts';
-	import { protocolPath, PROTOCOLS_PATH } from '#lib/content/links.ts';
+	import { programPath, PROGRAMS_PATH, protocolPath, PROTOCOLS_PATH } from '#lib/content/links.ts';
+	import { PROGRAMS } from '#lib/content/programs.ts';
 	import { getProtocol, protocolsInLayer } from '#lib/content/protocols.ts';
 	import { sectionsOf } from '#lib/content/sections.ts';
 	import type { HeaderField, Protocol } from '#lib/content/types.ts';
@@ -132,6 +134,22 @@
 	{/each}
 </section>
 
+<section class="programs" aria-labelledby="programs-title">
+	<div class="library-head">
+		<h2 id="programs-title">Programs, step by step</h2>
+		<a href={PROGRAMS_PATH}>All programs</a>
+	</div>
+	<EntryList
+		entries={PROGRAMS.map(({ slug, name, language, summary, layer }) => ({
+			title: name,
+			href: programPath(slug),
+			context: language,
+			summary,
+			layer
+		}))}
+	/>
+</section>
+
 <style>
 	.hero {
 		display: grid;
@@ -196,6 +214,10 @@
 	.library {
 		display: grid;
 		gap: 2.5rem;
+	}
+
+	.programs {
+		padding-top: 4rem;
 	}
 
 	.library-head {

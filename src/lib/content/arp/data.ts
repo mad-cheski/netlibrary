@@ -12,6 +12,14 @@ const data: ProtocolData = {
 		{ label: 'Packet size', value: '28 bytes for IPv4 over Ethernet' },
 		{ label: 'Reach', value: 'One local network' }
 	],
+	outline: [
+		{ id: 'packet', title: 'Inside the frame' },
+		'header',
+		{ id: 'finding', title: 'Finding a MAC address' },
+		{ id: 'cache', title: 'Remembering the answer' },
+		{ id: 'claiming', title: 'Claiming an address' },
+		'codes'
+	],
 	headerTitle: 'Packet format',
 	headerIntro:
 		'An ARP packet for IPv4 over Ethernet. Requests and replies share this format. Pick a field to read what it does.',
@@ -167,6 +175,9 @@ const data: ProtocolData = {
 		{ rfc: 1122, role: 'Sets rules for the ARP cache, request rate and packet queue.' },
 		{ rfc: 5227, role: 'Uses ARP to detect two hosts with the same IPv4 address.' },
 		{ rfc: 5494, role: 'Sets how new ARP values are assigned.' }
+	],
+	beej: [
+		'byte-order'
 	]
 };
 

@@ -1,23 +1,25 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import { LAYERS } from '#lib/content/layers.ts';
-	import { protocolPath, PROTOCOLS_PATH } from '#lib/content/links.ts';
-	import { protocolsInLayer } from '#lib/content/protocols.ts';
-	import { sectionsOf } from '#lib/content/sections.ts';
+	import type { NavGroup } from './nav.ts';
 	import { readingSection } from './reading-section.ts';
 
+	interface Props {
+		label: string;
+		/** The page that lists everything. */
+		index: { title: string; href: string };
+		groups: NavGroup[];
+	}
+
+	let { label, index, groups }: Props = $props();
+
 	const current = $derived(page.url.pathname);
-	const sections = $derived(page.data.protocol ? sectionsOf(page.data.protocol) : []);
-	const layers = [...LAYERS]
-		.reverse()
-		.map((layer) => ({ ...layer, protocols: protocolsInLayer(layer.id) }))
-		.filter(({ protocols }) => protocols.length > 0);
+	const sections = $derived(groups.flatMap(({ items }) => items).find(({ href }) => href === current)?.sections ?? []);
 
 	/** Only matters on small screens, where the list starts folded. */
 	let open = $state(false);
 
-	/** The section on screen, with its page: every protocol uses the same section ids. */
+	/** The section on screen, with its page: pages share section ids such as "origin". */
 	let seen = $state.raw<{ path: string; id?: string }>();
 	const reading = $derived(seen?.path === current ? seen.id : undefined);
 
@@ -51,31 +53,29 @@
 
 <svelte:window onscroll={updateReading} onresize={updateReading} />
 
-<nav aria-label="Protocols">
+<nav aria-label={label}>
 	<button type="button" aria-expanded={open} aria-controls="wiki-nav" onclick={() => (open = !open)}>
 		{open ? 'Hide contents' : 'Show contents'}
 	</button>
 	<div id="wiki-nav" class={['list', open && 'open']}>
-		<a class="all" href={PROTOCOLS_PATH} aria-current={current === PROTOCOLS_PATH ? 'page' : undefined}>
-			All protocols
-		</a>
-		{#each layers as layer (layer.id)}
-			<div data-layer={layer.id}>
-				<p>{layer.position}: {layer.name}</p>
+		<a class="all" href={index.href} aria-current={current === index.href ? 'page' : undefined}>{index.title}</a>
+		{#each groups as group (group.title)}
+			<div>
+				<p>{group.title}</p>
 				<ul>
-					{#each layer.protocols as protocol (protocol.slug)}
-						<li>
+					{#each group.items as item (item.href)}
+						<li data-layer={item.layer}>
 							<a
-								class="protocol"
-								href={protocolPath(protocol.slug)}
-								aria-current={current === protocolPath(protocol.slug) ? 'page' : undefined}
+								class="page"
+								href={item.href}
+								aria-current={current === item.href ? 'page' : undefined}
 								onclick={() => (open = false)}
 							>
-								{protocol.name}{protocol.draft ? ' (draft)' : ''}
+								{item.title}
 							</a>
-							{#if current === protocolPath(protocol.slug)}
+							{#if current === item.href}
 								<ul class="sections">
-									{#each sections as section (section.id)}
+									{#each item.sections as section (section.id)}
 										<li>
 											<a
 												href="#{section.id}"
@@ -146,7 +146,7 @@
 	}
 
 	.all,
-	.protocol {
+	.page {
 		font-weight: 650;
 	}
 

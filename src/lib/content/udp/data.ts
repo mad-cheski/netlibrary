@@ -12,6 +12,15 @@ const data: ProtocolData = {
 		{ label: 'Header size', value: '8 bytes' },
 		{ label: 'Unit of data', value: 'Datagram' }
 	],
+	outline: [
+		{ id: 'packet', title: 'Inside the packet' },
+		'header',
+		{ id: 'exchange', title: 'A question and an answer' },
+		{ id: 'checksum', title: 'The checksum' },
+		{ id: 'loss', title: 'When a datagram is lost' },
+		{ id: 'closed', title: 'When nobody is listening' },
+		'codes'
+	],
 	headerTitle: 'Header',
 	headerIntro:
 		'Each row is 32 bits. This is the whole header, and the data follows it. Pick a field to read what it does.',
@@ -120,6 +129,12 @@ const data: ProtocolData = {
 		{ rfc: 8085, role: 'Advises programs that use UDP.' },
 		{ rfc: 8200, role: 'Makes the checksum mandatory over IPv6.' },
 		{ rfc: 9000, role: 'Defines QUIC, which is built on UDP.' }
+	],
+	beej: [
+		'two-types-of-internet-sockets',
+		'byte-order',
+		'sendtorecv',
+		'datagram'
 	]
 };
 

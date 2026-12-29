@@ -12,6 +12,14 @@ const data: ProtocolData = {
 		{ label: 'Header size', value: '20 to 60 bytes' },
 		{ label: 'Largest packet', value: '65,535 bytes' }
 	],
+	outline: [
+		{ id: 'packet', title: 'Inside the frame' },
+		'header',
+		{ id: 'addresses', title: 'Addresses and prefixes' },
+		{ id: 'routing', title: 'From one network to another' },
+		{ id: 'fragmentation', title: 'Splitting a large packet' },
+		'codes'
+	],
 	headerTitle: 'Header',
 	headerIntro:
 		'Each row is 32 bits. The first five rows are always present. Pick a field to read what it does.',
@@ -243,6 +251,13 @@ const data: ProtocolData = {
 		{ rfc: 4632, role: 'Replaces address classes with prefixes (CIDR).' },
 		{ rfc: 5737, role: 'Reserves the example addresses used on this site.' },
 		{ rfc: 6864, role: 'Updates the meaning of the identification field.' }
+	],
+	beej: [
+		'ip-addresses-versions-4-and-6',
+		'subnets',
+		'byte-order',
+		'structs',
+		'ip-addresses-part-deux'
 	]
 };
 

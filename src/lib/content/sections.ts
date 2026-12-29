@@ -1,20 +1,29 @@
-import type { Protocol } from './types';
+import type { OutlineItem, ProgramData, ProtocolData } from './types';
 
 export interface SectionLink {
 	id: string;
 	title: string;
 }
 
+type Outlined = Pick<ProtocolData, 'outline' | 'headerTitle'> & { codeSection: { title: string } };
+
 /** The sections of a protocol page, in the order they appear. */
-export function sectionsOf(protocol: Protocol): SectionLink[] {
+export function sectionsOf(data: Outlined): SectionLink[] {
+	const toSection = (item: OutlineItem): SectionLink => {
+		if (item === 'header') return { id: 'header', title: data.headerTitle };
+		if (item === 'codes') return { id: 'codes', title: data.codeSection.title };
+		return item;
+	};
 	return [
 		{ id: 'origin', title: 'Origin' },
 		{ id: 'concept', title: 'Concept' },
-		{ id: 'diagrams', title: 'How it works' },
-		{ id: 'header', title: protocol.headerTitle },
-		{ id: 'codes', title: protocol.codeSection.title },
-		{ id: 'technical', title: 'Technical details' },
-		...(protocol.c ? [{ id: 'c', title: 'In C' }] : []),
+		...data.outline.map(toSection),
 		{ id: 'references', title: 'References' }
 	];
 }
+
+/** The sections of a program page, in the order they appear. */
+export const programSectionsOf = ({ outline }: Pick<ProgramData, 'outline'>): SectionLink[] => [
+	...outline,
+	{ id: 'more', title: 'Learn more' }
+];

@@ -12,6 +12,17 @@ const data: ProtocolData = {
 		{ label: 'Default ports', value: '80, and 443 for HTTPS' },
 		{ label: 'Current versions', value: '1.1, 2 and 3' }
 	],
+	outline: [
+		{ id: 'packet', title: 'Inside the packet' },
+		{ id: 'messages', title: 'A request and its answer' },
+		{ id: 'ending', title: 'Where a message ends' },
+		{ id: 'connection', title: 'Before the first byte' },
+		{ id: 'caching', title: 'Asking again' },
+		{ id: 'parallel', title: 'Many files at once' },
+		'header',
+		{ id: 'security', title: 'Security' },
+		'codes'
+	],
 	headerTitle: 'HTTP/2 frame format',
 	headerIntro:
 		'HTTP/1.1 has no fields of a fixed size, because its messages are lines of text. HTTP/2 puts the same content into binary frames, and each one starts with these 9 bytes. Each row is 32 bits. Pick a field to read what it does.',
@@ -496,6 +507,10 @@ const data: ProtocolData = {
 		{ rfc: 9293, role: 'Defines TCP, which carries the other versions.' },
 		{ rfc: 9460, role: 'Lets DNS announce HTTP/3.' },
 		{ rfc: 9846, role: 'Defines TLS, which makes it HTTPS.' }
+	],
+	beej: [
+		'a-simple-stream-client',
+		'sonofdataencap'
 	]
 };
 

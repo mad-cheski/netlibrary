@@ -1,9 +1,11 @@
-import { codeAnchor, fieldAnchor, protocolPath } from './links';
-import type { ProtocolData } from './types';
+import { codeAnchor, fieldAnchor, programPath, protocolPath } from './links';
+import type { ProgramData, ProtocolData } from './types';
 
 type Searchable = Pick<ProtocolData, 'name' | 'fullName' | 'summary' | 'header' | 'codeSection'> & {
 	slug: string;
 };
+
+type SearchableProgram = Pick<ProgramData, 'name' | 'summary' | 'language'> & { slug: string };
 
 export interface SearchEntry {
 	title: string;
@@ -15,7 +17,10 @@ export interface SearchEntry {
 	names: string[];
 }
 
-export function buildSearchIndex(protocols: readonly Searchable[]): SearchEntry[] {
+export function buildSearchIndex(
+	protocols: readonly Searchable[],
+	programs: readonly SearchableProgram[] = []
+): SearchEntry[] {
 	return [
 		// Pages come first, so that a protocol name leads to its page and not to a code of the same name.
 		...protocols.map(({ slug, name, fullName, summary }) => ({
@@ -24,6 +29,13 @@ export function buildSearchIndex(protocols: readonly Searchable[]): SearchEntry[
 			description: summary,
 			href: protocolPath(slug),
 			names: [name, fullName]
+		})),
+		...programs.map(({ slug, name, summary, language }) => ({
+			title: name,
+			context: `Program in ${language}`,
+			description: summary,
+			href: programPath(slug),
+			names: [name]
 		})),
 		...protocols.flatMap(({ slug, name, header, codeSection }) => [
 			...header.map((field) => ({

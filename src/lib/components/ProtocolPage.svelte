@@ -1,18 +1,23 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
+	import { BEEJ_URL } from '#lib/content/beej.ts';
 	import { LAYERS } from '#lib/content/layers.ts';
-	import { fieldAnchor } from '#lib/content/links.ts';
+	import { fieldAnchor, programPath } from '#lib/content/links.ts';
+	import { programsUsing } from '#lib/content/programs.ts';
 	import { getRfc } from '#lib/content/rfcs.ts';
 	import { sectionsOf } from '#lib/content/sections.ts';
 	import type { Protocol } from '#lib/content/types.ts';
 	import { fieldOffsets, formatSize } from '#lib/packet/layout.ts';
+	import BeejLinks from './BeejLinks.svelte';
 	import BitGrid from './BitGrid.svelte';
 	import CiteList from './CiteList.svelte';
 	import CodeTable from './CodeTable.svelte';
 	import { addCopyButtons } from './copy-buttons.ts';
 	import FieldDetail from './FieldDetail.svelte';
+	import LinkList from './LinkList.svelte';
+	import PageHeader from './PageHeader.svelte';
+	import ProseBlock from './ProseBlock.svelte';
 	import { resetScroll } from './reset-scroll.ts';
-	import Wire from './Wire.svelte';
 
 	let { protocol }: { protocol: Protocol } = $props();
 
@@ -21,7 +26,12 @@
 	afterNavigate(({ to }) => (target = to?.url.hash.slice(1) ?? ''));
 
 	const layer = $derived(LAYERS.find(({ id }) => id === protocol.layer));
-	const sections = $derived(sectionsOf(protocol));
+	const sections = $derived(
+		sectionsOf(protocol).map((section) => ({ ...section, Prose: protocol.prose[section.id] }))
+	);
+	const programs = $derived(
+		programsUsing(protocol.slug).map(({ name, slug }) => ({ title: name, href: programPath(slug) }))
+	);
 	const offsets = $derived(fieldOffsets(protocol.header));
 
 	const references = $derived(
@@ -33,111 +43,106 @@
 	const field = $derived(
 		protocol.header.find(({ id }) => `${protocol.slug}.${id}` === selected) ?? protocol.header[0]
 	);
-
-	const { origin: Origin, concept: Concept, technical: Technical, diagrams: Diagrams } = $derived(
-		protocol.prose
-	);
-	const InC = $derived(protocol.c);
 </script>
 
 <!-- Links within the page change only the hash. -->
 <svelte:window onhashchange={() => (target = location.hash.slice(1))} />
 
-{#snippet heading(id: string)}
-	<h2>{sections.find((section) => section.id === id)?.title}</h2>
+{#snippet headerBlock()}
+	<p class="intro">{protocol.headerIntro}</p>
+	<div class="explorer">
+		<div class="grid-scroll">
+			<div class="grid-width">
+				<BitGrid
+					fields={protocol.header}
+					label="{protocol.name} fields"
+					group="header"
+					scope={protocol.slug}
+					bind:selected
+				/>
+			</div>
+		</div>
+		<div class="detail" {@attach resetScroll(selected)}><FieldDetail {field} /></div>
+	</div>
+
+	<h3>All fields</h3>
+	<div class="table-scroll">
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">Field</th>
+					<th scope="col">Starts at bit</th>
+					<th scope="col">Size</th>
+					<th scope="col">Purpose</th>
+					<th scope="col">Source</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each protocol.header as row, i (row.id)}
+					<tr id={fieldAnchor(row.id)} class={{ 'is-target': target === fieldAnchor(row.id) }}>
+						<th scope="row">{row.name}{row.short && row.short === row.short.toUpperCase() ? ` (${row.short})` : ''}</th>
+						<td>{offsets[i] ?? 'Varies'}</td>
+						<td>{formatSize(row)}</td>
+						<td>{row.summary}</td>
+						<td><CiteList cites={row.cites} /></td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
+{/snippet}
+
+{#snippet codesBlock()}
+	{#each protocol.codeSection.tables as table (table.title)}
+		<CodeTable {table} {target} />
+	{/each}
+{/snippet}
+
+{#snippet referencesBlock()}
+	<p class="intro">This page is based on the documents below. Links in the text go to the exact section or page.</p>
+	<ul class="references">
+		{#each references as { rfc, role, title, published, replacedBy } (rfc)}
+			<li>
+				<a href="https://www.rfc-editor.org/rfc/rfc{rfc}.html">RFC {rfc}: {title}</a>
+				<p>{published}. {role}{replacedBy ? ` Replaced by RFC ${replacedBy}.` : ''}</p>
+			</li>
+		{/each}
+		{#each protocol.otherStandards ?? [] as { name, note } (name)}
+			<li><strong>{name}</strong><p>{note}</p></li>
+		{/each}
+	</ul>
+	{#if protocol.beej}
+		<h3>Further reading</h3>
+		<p class="intro">
+			<a href={BEEJ_URL}>Beej’s Guide to Network Programming</a>, by Brian “Beej Jorgensen” Hall, teaches sockets in C from
+			the beginning. These sections go well with this page:
+		</p>
+		<BeejLinks sections={protocol.beej} />
+	{/if}
 {/snippet}
 
 <div class="page" data-layer={protocol.layer}>
-	<header>
-		{#if protocol.draft}<p class="draft">Draft. This page is not part of the published site.</p>{/if}
-		<Wire striped={protocol.companion} />
-		<h1>{protocol.name}</h1>
-		{#if protocol.fullName !== protocol.name}<p class="full-name">{protocol.fullName}</p>{/if}
-		<p class="summary">{protocol.summary}</p>
-		<dl>
-			{#if layer}<div><dt>Layer</dt><dd>{layer.position}, {layer.name.toLowerCase()}</dd></div>{/if}
-			{#each protocol.facts as fact (fact.label)}
-				<div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>
-			{/each}
-		</dl>
-	</header>
+	{#if protocol.draft}<p class="draft">Draft. This page is not part of the published site.</p>{/if}
+	<PageHeader title={protocol.name} subtitle={protocol.fullName} summary={protocol.summary} striped={protocol.companion}>
+		{#if layer}<div><dt>Layer</dt><dd>{layer.position}, {layer.name.toLowerCase()}</dd></div>{/if}
+		{#each protocol.facts as fact (fact.label)}
+			<div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>
+		{/each}
+		{#if programs.length > 0}
+			<div><dt>Programs that use it</dt><dd><LinkList links={programs} /></dd></div>
+		{/if}
+	</PageHeader>
 
 	<article {@attach addCopyButtons}>
-		<section id="origin" class="prose">{@render heading('origin')}<Origin /></section>
-		<section id="concept" class="prose">{@render heading('concept')}<Concept /></section>
-		<section id="diagrams" class="prose">{@render heading('diagrams')}<Diagrams /></section>
-
-		<section id="header">
-			{@render heading('header')}
-			<p class="intro">{protocol.headerIntro}</p>
-			<div class="explorer">
-				<div class="grid-scroll">
-					<div class="grid-width">
-						<BitGrid
-							fields={protocol.header}
-							label="{protocol.name} fields"
-							group="header"
-							scope={protocol.slug}
-							bind:selected
-						/>
-					</div>
-				</div>
-				<div class="detail" {@attach resetScroll(selected)}><FieldDetail {field} /></div>
-			</div>
-
-			<h3>All fields</h3>
-			<div class="table-scroll">
-				<table>
-					<thead>
-						<tr>
-							<th scope="col">Field</th>
-							<th scope="col">Starts at bit</th>
-							<th scope="col">Size</th>
-							<th scope="col">Purpose</th>
-							<th scope="col">Source</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each protocol.header as row, i (row.id)}
-							<tr id={fieldAnchor(row.id)} class={{ 'is-target': target === fieldAnchor(row.id) }}>
-								<th scope="row">{row.name}{row.short && row.short === row.short.toUpperCase() ? ` (${row.short})` : ''}</th>
-								<td>{offsets[i] ?? 'Varies'}</td>
-								<td>{formatSize(row)}</td>
-								<td>{row.summary}</td>
-								<td><CiteList cites={row.cites} /></td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		</section>
-
-		<section id="codes">
-			{@render heading('codes')}
-			{#each protocol.codeSection.tables as table (table.title)}
-				<CodeTable {table} {target} />
-			{/each}
-		</section>
-
-		<section id="technical" class="prose">{@render heading('technical')}<Technical /></section>
-
-		{#if InC}<section id="c" class="prose">{@render heading('c')}<InC /></section>{/if}
-
-		<section id="references">
-			{@render heading('references')}
-			<p class="intro">This page is based on the documents below. Links in the text go to the exact section or page.</p>
-			<ul class="references">
-				{#each references as { rfc, role, title, published, replacedBy } (rfc)}
-					<li>
-						<a href="https://www.rfc-editor.org/rfc/rfc{rfc}.html">RFC {rfc}: {title}</a>
-						<p>{published}. {role}{replacedBy ? ` Replaced by RFC ${replacedBy}.` : ''}</p>
-					</li>
-				{/each}
-				{#each protocol.otherStandards ?? [] as { name, note } (name)}
-					<li><strong>{name}</strong><p>{note}</p></li>
-				{/each}
-			</ul>
-		</section>
+		{#each sections as { id, title, Prose } (id)}
+			<section {id}>
+				<h2>{title}</h2>
+				{#if id === 'header'}{@render headerBlock()}
+				{:else if id === 'codes'}{@render codesBlock()}
+				{:else if id === 'references'}{@render referencesBlock()}{/if}
+				{#if Prose}<ProseBlock><Prose /></ProseBlock>{/if}
+			</section>
+		{/each}
 	</article>
 </div>
 
@@ -149,51 +154,11 @@
 		font-weight: 600;
 	}
 
-	header {
-		display: grid;
-		gap: 0.75rem;
-		padding-block: 0.5rem 3rem;
-	}
-
-	h1 {
-		margin-top: 1.25rem;
-		font-size: clamp(3rem, 2rem + 5vw, 5.5rem);
-		line-height: 0.95;
-	}
-
-	.full-name {
-		color: var(--ink-soft);
-		font-size: var(--text-lead);
-	}
-
-	.summary {
-		max-width: 46ch;
-		font-size: 1.45rem;
-		line-height: 1.4;
-	}
-
-	dl {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem 2.75rem;
-		margin: 0.75rem 0 0;
-	}
-
-	dt {
-		color: var(--ink-soft);
-		font-size: var(--text-small);
-	}
-
-	dd {
-		margin: 0;
-		font-weight: 650;
-	}
-
 	section {
 		padding-bottom: 3.75rem;
 	}
 
-	section > :global(h2) {
+	h2 {
 		margin-bottom: 1rem;
 	}
 
@@ -271,23 +236,5 @@
 
 	.references p {
 		color: var(--ink-soft);
-	}
-
-	.prose > :global(:is(p, ul, ol)) {
-		max-width: var(--measure);
-		margin-block: 0 1.1rem;
-	}
-
-	.prose > :global(:is(ul, ol)) {
-		padding-left: 1.4rem;
-	}
-
-	.prose > :global(ul > li),
-	.prose > :global(ol > li) {
-		margin-bottom: 0.35rem;
-	}
-
-	.prose > :global(h3) {
-		margin: 2.25rem 0 0.6rem;
 	}
 </style>

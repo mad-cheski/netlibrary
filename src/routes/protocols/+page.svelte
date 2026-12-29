@@ -1,11 +1,12 @@
 <script lang="ts">
-	import Wire from '#lib/components/Wire.svelte';
+	import EntryList from '#lib/components/EntryList.svelte';
 	import { LAYERS } from '#lib/content/layers.ts';
 	import { protocolPath } from '#lib/content/links.ts';
+	import { PROGRAMS } from '#lib/content/programs.ts';
 	import { PROTOCOLS, protocolsInLayer } from '#lib/content/protocols.ts';
 	import { buildSearchIndex, search } from '#lib/content/search.ts';
 
-	const index = buildSearchIndex(PROTOCOLS);
+	const index = buildSearchIndex(PROTOCOLS, PROGRAMS);
 
 	let query = $state('');
 	const searching = $derived(query.trim() !== '');
@@ -23,7 +24,7 @@
 <h1>Protocols</h1>
 
 <form role="search" onsubmit={(event) => event.preventDefault()}>
-	<label for="query">Search protocols, header fields, flags and codes</label>
+	<label for="query">Search protocols, header fields, flags, codes and programs</label>
 	<input id="query" type="search" bind:value={query} placeholder="TTL, 0x0806, echo reply" autocomplete="off" />
 	<p class="status" role="status">{status}</p>
 </form>
@@ -47,18 +48,16 @@
 		<section data-layer={layer.id}>
 			<h2>{layer.position}: {layer.name}</h2>
 			<p class="description">{layer.description}</p>
-			<ul class="protocols">
-				{#each protocolsInLayer(layer.id) as protocol (protocol.slug)}
-					<li>
-						<div class="mark"><Wire striped={protocol.companion} /></div>
-						<div>
-							<h3><a href={protocolPath(protocol.slug)}>{protocol.name}</a></h3>
-							<p class="context">{protocol.fullName}</p>
-						</div>
-						<p>{protocol.summary}</p>
-					</li>
-				{/each}
-			</ul>
+			<EntryList
+				entries={protocolsInLayer(layer.id).map(({ slug, name, fullName, summary, companion }) => ({
+					title: name,
+					href: protocolPath(slug),
+					context: fullName,
+					summary,
+					layer: layer.id,
+					striped: companion
+				}))}
+			/>
 		</section>
 	{/each}
 {/if}
@@ -117,26 +116,6 @@
 		list-style: none;
 	}
 
-	.protocols {
-		margin-top: 1rem;
-	}
-
-	.protocols li {
-		display: grid;
-		grid-template-columns: 3rem minmax(0, 2fr) minmax(0, 3fr);
-		gap: 0.25rem 1.5rem;
-		padding-block: 1.1rem;
-		border-top: 1px solid var(--rule);
-	}
-
-	.mark {
-		padding-top: 0.55rem;
-	}
-
-	h3 {
-		font-size: 1.5rem;
-	}
-
 	.results li {
 		max-width: var(--measure);
 		padding-block: 0.8rem;
@@ -146,15 +125,5 @@
 	.results a {
 		margin-right: 0.75rem;
 		font-weight: 650;
-	}
-
-	@media (max-width: 40rem) {
-		.protocols li {
-			grid-template-columns: 2rem minmax(0, 1fr);
-		}
-
-		.protocols li > p {
-			grid-column: 2;
-		}
 	}
 </style>

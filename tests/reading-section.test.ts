@@ -26,6 +26,15 @@ describe('readingSection', () => {
 		expect(readingSection(sections, { viewport: 1600, remaining: 5000 })).toBe('origin');
 	});
 
+	test('keeps the section a link jumped to when the next one also starts near the top', () => {
+		const sections = [
+			{ id: 'options', top: -469 },
+			{ id: 'security', top: 24 },
+			{ id: 'codes', top: 234 }
+		];
+		expect(readingSection(sections, MIDDLE)).toBe('security');
+	});
+
 	test('keeps a long section while its heading is far above the screen', () => {
 		const sections = [
 			{ id: 'origin', top: -4000 },

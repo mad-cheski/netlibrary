@@ -1,0 +1,6 @@
+$ ./ping 127.0.0.1
+127.0.0.1, request 1: 0.04 ms
+127.0.0.1, request 2: 0.06 ms
+127.0.0.1, request 3: 0.05 ms
+127.0.0.1, request 4: 0.05 ms
+4 of 4 answered

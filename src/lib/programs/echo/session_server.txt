@@ -1,0 +1,4 @@
+$ ./echo_server 7777
+waiting on port 7777
+client on port 51514 arrived
+client on port 51514 left

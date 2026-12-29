@@ -1,0 +1,1 @@
+DHCP does not verify who is talking. Any device on the network can act as a server and give out a false router or DNS server, and so redirect the traffic of everyone who accepts it. Many switches can block offers that come from ports where no server should be, a function often called DHCP snooping.

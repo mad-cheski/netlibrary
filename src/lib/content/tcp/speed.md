@@ -1,0 +1,40 @@
+<script>
+	import Cite from '#lib/components/Cite.svelte';
+	import EncapsulationDiagram from '#lib/components/EncapsulationDiagram.svelte';
+</script>
+
+Two limits apply at the same time: what the receiver can take, and what the network in between can carry.
+
+### The window of the receiver
+
+The receiver announces a [window](#field-window) of 4000 bytes, and its last acknowledgment was 1101. The sender can have at most 4000 bytes on the way.
+
+<EncapsulationDiagram
+	caption="The stream as the sender sees it. The two middle parts are the window. Each new acknowledgment moves the window to the right."
+	cites={[{ rfc: 9293, section: '3.4' }, { rfc: 9293, section: '3.8.6' }]}
+	parts={[
+		{ label: 'Up to 1100', size: 'confirmed', grow: 1.1 },
+		{ label: '1101 to 3100', size: 'sent, not confirmed yet', layer: 'transport', grow: 2 },
+		{ label: '3101 to 5100', size: 'may be sent now', layer: 'transport', grow: 2 },
+		{ label: 'From 5101', size: 'must wait', grow: 1.1 }
+	]}
+/>
+
+### A window larger than 65,535 bytes
+
+The window field has 16 bits, which is too little for fast networks. The window scale option says how many times to double the value, up to 14. A window field of 502 with a scale of 7 means 502 × 128 = 64,256 bytes. The option works only if both sides send it in their SYN. <Cite rfc={7323} section="2" />
+
+A window of zero means “stop”. The sender then tests from time to time whether the window has opened again.
+
+### The limit of the network
+
+The receiver’s window says nothing about the network in between, so the sender keeps a second limit of its own, the **congestion window**. The smaller of the two applies. <Cite rfc={5681} section="3" />
+
+| Phase                 | What happens to the congestion window |
+| --------------------- | ------------------------------------------------------------------ |
+| Slow start            | Starts at a few segments and can double in every round trip |
+| Congestion avoidance  | Above a threshold, grows by about one segment per round trip |
+| Three repeated ACKs   | Falls to about half and continues from there |
+| Timer ran out         | Falls to one segment, and slow start begins again |
+
+These are the basic rules. Systems may use other algorithms.

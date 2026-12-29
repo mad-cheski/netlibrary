@@ -12,6 +12,17 @@ const data: ProtocolData = {
 		{ label: 'Header size', value: '40 bytes' },
 		{ label: 'Smallest link MTU', value: '1280 bytes' }
 	],
+	outline: [
+		{ id: 'packet', title: 'Inside the frame' },
+		'header',
+		{ id: 'addresses', title: 'Addresses' },
+		{ id: 'autoconfiguration', title: 'Getting an address' },
+		{ id: 'neighbors', title: 'Finding a MAC address' },
+		{ id: 'extensions', title: 'A chain of headers' },
+		{ id: 'large', title: 'When a packet is too large' },
+		{ id: 'checksum', title: 'Checksums' },
+		'codes'
+	],
 	headerTitle: 'Header',
 	headerIntro:
 		'Each row is 32 bits. The header is always these ten rows, and the two addresses take eight of them. Pick a field to read what it does.',
@@ -246,6 +257,14 @@ const data: ProtocolData = {
 		{ rfc: 6437, role: 'Defines the flow label.' },
 		{ rfc: 8201, role: 'Defines how a host discovers the path MTU.' },
 		{ rfc: 9637, role: 'Reserves 3fff::/20 for larger examples.' }
+	],
+	beej: [
+		'ip-addresses-versions-4-and-6',
+		'byte-order',
+		'structs',
+		'ip-addresses-part-deux',
+		'jumping-from-ipv4-to-ipv6',
+		'inet_ntopman'
 	]
 };
 

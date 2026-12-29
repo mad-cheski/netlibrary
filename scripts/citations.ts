@@ -21,6 +21,10 @@ export function extractCitations(source: string): Citation[] {
 	);
 }
 
+/** The RFCs in the reference list of a data.ts file, which the text does not have to cite. */
+export const extractReferences = (source: string): number[] =>
+	[...source.matchAll(/\{ rfc: (\d+), role:/g)].map(([, rfc]) => Number(rfc));
+
 /** Number of places that look like a citation, to catch any the patterns above would miss. */
 export function countCitationMarkers(source: string): number {
 	return (source.match(/<Cite\s|\{ rfc: \d+(?!\d|, role)/g) ?? []).length;

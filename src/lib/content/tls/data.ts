@@ -12,6 +12,17 @@ const data: ProtocolData = {
 		{ label: 'Current version', value: '1.3' },
 		{ label: 'Record header', value: '5 bytes' }
 	],
+	outline: [
+		{ id: 'packet', title: 'Inside the packet' },
+		{ id: 'secret', title: 'A secret that is never sent' },
+		{ id: 'handshake', title: 'The handshake' },
+		{ id: 'certificate', title: 'Why you can trust the certificate' },
+		{ id: 'site-name', title: 'Finding the name of the site' },
+		{ id: 'resuming', title: 'Coming back' },
+		{ id: 'closing', title: 'Closing' },
+		'header',
+		'codes'
+	],
 	headerTitle: 'Record format',
 	headerIntro:
 		'Each row is 32 bits. TLS sends everything in records. Only the first 5 bytes can be read by others once the encryption starts. Pick a field to read what it does.',
@@ -400,6 +411,10 @@ const data: ProtocolData = {
 		{ rfc: 9525, role: 'Explains how to compare the name in a certificate.' },
 		{ rfc: 9849, role: 'Hides the name of the site in the first message.' },
 		{ rfc: 10015, role: 'Forbids some older key exchanges of TLS 1.2.' }
+	],
+	beej: [
+		'a-simple-stream-client',
+		'sonofdataencap'
 	]
 };
 

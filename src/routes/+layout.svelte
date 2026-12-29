@@ -2,10 +2,15 @@
 	import '../app.css';
 	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
-	import { PROTOCOLS_PATH } from '#lib/content/links.ts';
+	import { PROGRAMS_PATH, PROTOCOLS_PATH } from '#lib/content/links.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	const areas = [
+		{ title: 'Protocols', href: PROTOCOLS_PATH },
+		{ title: 'Programs', href: PROGRAMS_PATH }
+	];
 </script>
 
 <svelte:head>
@@ -17,12 +22,9 @@
 <header>
 	<a class="brand" href="/">Netlibrary</a>
 	<nav aria-label="Main">
-		<a
-			href={PROTOCOLS_PATH}
-			aria-current={page.url.pathname.startsWith(PROTOCOLS_PATH) ? 'true' : undefined}
-		>
-			Protocols
-		</a>
+		{#each areas as { title, href } (href)}
+			<a {href} aria-current={page.url.pathname.startsWith(href) ? 'true' : undefined}>{title}</a>
+		{/each}
 	</nav>
 </header>
 

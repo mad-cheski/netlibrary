@@ -12,6 +12,12 @@ const data: ProtocolData = {
 		{ label: 'Header size', value: '14 bytes' },
 		{ label: 'Payload for IP', value: '46 to 1500 bytes' }
 	],
+	outline: [
+		{ id: 'packet', title: 'Inside the frame' },
+		'header',
+		{ id: 'addresses', title: 'Who receives a frame' },
+		'codes'
+	],
 	headerTitle: 'Frame format',
 	headerIntro:
 		'The frame as software sees it: two addresses, a type, the payload and a trailing check. Pick a field to read what it does.',
@@ -147,6 +153,10 @@ const data: ProtocolData = {
 			name: 'IEEE 802.3',
 			note: 'The standard for Ethernet itself, including cabling, signalling and the frame check sequence. The RFCs only describe how IP uses it.'
 		}
+	],
+	beej: [
+		'lowlevel',
+		'byte-order'
 	]
 };
 

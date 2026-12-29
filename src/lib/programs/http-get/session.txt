@@ -1,0 +1,7 @@
+$ ./http_get localhost /hello.txt 8080
+HTTP/1.1 200 OK
+Content-Type: text/plain
+Content-Length: 14
+Connection: close
+
+Hello, world!

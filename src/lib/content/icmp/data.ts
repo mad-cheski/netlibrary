@@ -12,6 +12,15 @@ const data: ProtocolData = {
 		{ label: 'Header size', value: '8 bytes' },
 		{ label: 'Best known use', value: 'ping and traceroute' }
 	],
+	outline: [
+		{ id: 'packet', title: 'Inside the packet' },
+		'header',
+		{ id: 'errors', title: 'Reporting an error' },
+		{ id: 'ping', title: 'Ping' },
+		{ id: 'traceroute', title: 'Traceroute' },
+		{ id: 'mtu', title: 'Finding the path MTU' },
+		'codes'
+	],
 	headerTitle: 'Message format',
 	headerIntro:
 		'An echo message, the one ping sends. Every ICMP message starts with the same first row. What follows depends on the type. Pick a field to read what it does.',
@@ -209,6 +218,11 @@ const data: ProtocolData = {
 		{ rfc: 1812, role: 'Sets which ICMP messages a router must send.' },
 		{ rfc: 6633, role: 'Deprecates source quench.' },
 		{ rfc: 6918, role: 'Deprecates other unused message types.' }
+	],
+	beej: [
+		'byte-order',
+		'socket',
+		'sendtorecv'
 	]
 };
 

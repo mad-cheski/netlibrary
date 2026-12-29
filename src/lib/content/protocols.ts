@@ -1,24 +1,23 @@
 import type { Component } from 'svelte';
 import { LAYERS } from './layers';
-import { PROSE_SECTIONS, type LayerId, type ProseSection, type Protocol, type ProtocolData } from './types';
+import { proseOf } from './prose';
+import { sectionsOf } from './sections';
+import type { LayerId, Protocol, ProtocolData } from './types';
+
+/** Sections drawn from data.ts, which need no Markdown file. */
+const FROM_DATA = ['header', 'codes', 'references'];
 
 const dataFiles = import.meta.glob<ProtocolData>('./*/data.ts', { eager: true, import: 'default' });
 const proseFiles = import.meta.glob<Component>('./*/*.md', { eager: true, import: 'default' });
 
-function loadProse(slug: string, section: ProseSection): Component {
-	const content = proseFiles[`./${slug}/${section}.md`];
-	if (!content) {
-		throw new Error(`src/lib/content/${slug}/ needs a ${section}.md file`);
-	}
-	return content;
-}
-
 function loadProtocol(path: string, data: ProtocolData): Protocol {
 	const slug = path.split('/')[1];
-	const prose = Object.fromEntries(
-		PROSE_SECTIONS.map((section) => [section, loadProse(slug, section)])
-	) as Record<ProseSection, Component>;
-	return { ...data, slug, prose, c: proseFiles[`./${slug}/c.md`] };
+	const protocol = { ...data, slug, prose: proseOf(proseFiles, `./${slug}/`) };
+	const missing = sectionsOf(protocol).find(({ id }) => !FROM_DATA.includes(id) && !protocol.prose[id]);
+	if (missing) {
+		throw new Error(`src/lib/content/${slug}/ needs a ${missing.id}.md file`);
+	}
+	return protocol;
 }
 
 const layerRank = ({ layer }: Protocol) => LAYERS.findIndex(({ id }) => id === layer);

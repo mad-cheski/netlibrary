@@ -39,6 +39,14 @@ const index = buildSearchIndex([
 const titles = (query: string) => search(index, query).map(({ title }) => title);
 
 describe('search', () => {
+	test('finds a program after the protocol of the same name', () => {
+		const program = { slug: 'tcp-client', name: 'TCP client', summary: 'Opens a connection.', language: 'C' as const };
+		const entries = buildSearchIndex([{ slug: 'tcp', name: 'TCP', fullName: '', summary: '', header: [], codeSection: { title: '', tables: [] } }], [program]);
+
+		expect(search(entries, 'tcp').map(({ href }) => href)).toEqual(['/protocols/tcp', '/programs/tcp-client']);
+		expect(search(entries, 'program in c').map(({ title }) => title)).toEqual(['TCP client']);
+	});
+
 	test('finds a field by its abbreviation, in any case', () => {
 		expect(search(index, 'ttl')[0].href).toBe('/protocols/ipv4#field-ttl');
 	});

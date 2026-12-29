@@ -1,0 +1,5 @@
+trusted: 200 hello
+unknown authority: DEPTH_ZERO_SELF_SIGNED_CERT
+another name: ERR_TLS_CERT_ALTNAME_INVALID
+cut: ECONNRESET
+no length: The answer has no length, so nobody would notice if it was cut

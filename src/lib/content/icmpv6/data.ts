@@ -12,6 +12,16 @@ const data: ProtocolData = {
 		{ label: 'Smallest header', value: '4 bytes' },
 		{ label: 'Includes', value: 'Neighbor Discovery' }
 	],
+	outline: [
+		{ id: 'packet', title: 'Inside the packet' },
+		'header',
+		{ id: 'finding', title: 'Finding a neighbor' },
+		{ id: 'duplicate', title: 'An address that is already taken' },
+		{ id: 'cache', title: 'Is my neighbor still there?' },
+		{ id: 'redirect', title: 'A better router' },
+		{ id: 'errors', title: 'Errors and firewalls' },
+		'codes'
+	],
 	headerTitle: 'Message format',
 	headerIntro:
 		'A neighbor solicitation, the message that asks for a MAC address. Every ICMPv6 message starts with the same first row. What follows depends on the type. Pick a field to read what it does.',
@@ -299,6 +309,10 @@ const data: ProtocolData = {
 		{ rfc: 4890, role: 'Says which messages a firewall should let through.' },
 		{ rfc: 8200, role: 'Defines IPv6 and the pseudo-header.' },
 		{ rfc: 9777, role: 'Defines the messages for multicast groups.' }
+	],
+	beej: [
+		'byte-order',
+		'jumping-from-ipv4-to-ipv6'
 	]
 };
 

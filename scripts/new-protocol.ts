@@ -27,6 +27,8 @@ const data: ProtocolData = {
 	companion: false,
 	summary: 'One sentence that says what the protocol does for its users.',
 	facts: [{ label: 'Header size', value: '0 bytes' }],
+	// The sections between "Concept" and "References". Each topic needs a Markdown file named after its id.
+	outline: [{ id: 'packet', title: 'Inside the packet' }, 'header', 'codes'],
 	headerTitle: 'Header',
 	headerIntro: 'Each row is 32 bits. Pick a field to read what it does.',
 	header: [
@@ -51,8 +53,7 @@ export default data;
 const PROSE: Record<string, string> = {
 	'origin.md': 'Who created the protocol, when, and which problem it solved.',
 	'concept.md': 'The idea in plain language, for someone who has never seen it.',
-	'diagrams.md': 'One diagram per behavior. See the components used in ../ipv4/diagrams.md.',
-	'technical.md': 'Limits, rules and algorithms, with a ### heading for each.'
+	'packet.md': 'What carries the protocol, in a NestingDiagram. See ../ipv4/packet.md. Add one topic per behavior after it.'
 };
 
 const [slug, name, layer] = process.argv.slice(2);

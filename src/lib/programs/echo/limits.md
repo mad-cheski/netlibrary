@@ -1,0 +1,4 @@
+- **One client at a time.** While the server talks to one, the others wait in the queue of `listen()`. A real server watches many sockets at once, with `poll()`, or uses threads.
+- **Short lines only.** A line of more than 1022 characters travels in parts, and `echo:` appears in the middle of it.
+- **No time limit.** A client that connects and says nothing blocks everybody else.
+- **No messages.** To send more than bytes, you have to say where each message ends, with a size in front or a mark at the end. HTTP [uses both](/protocols/http#ending).

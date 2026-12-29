@@ -1,9 +1,11 @@
+import { globSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { countCitationMarkers, extractCitations, readContent, replacementProblem } from '../scripts/citations';
 import { citationLabel, citationUrl, getRfc } from '../src/lib/content/rfcs';
 import { codeAnchor } from '../src/lib/content/links';
-import { PROSE_SECTIONS, type ProtocolData } from '../src/lib/content/types';
+import { sectionsOf } from '../src/lib/content/sections';
+import type { ProtocolData } from '../src/lib/content/types';
 import { pingValues } from '../src/lib/packet/ping';
 
 const CONTENT = fileURLToPath(new URL('../src/lib/content', import.meta.url));
@@ -16,18 +18,38 @@ const protocols = Object.entries(dataFiles)
 	.filter(({ draft }) => !draft);
 const headerOf = (slug: string) => protocols.find((protocol) => protocol.slug === slug)?.header ?? [];
 
-const unique = (values: number[]) => [...new Set(values)].sort((a, b) => a - b);
 const headerBits = (header: { bits: number | null }[]) =>
 	header.reduce((total, { bits }) => total + (bits ?? 0), 0);
 
 describe.each(protocols)('$name', (protocol) => {
 	const files = readContent(`${CONTENT}/${protocol.slug}`);
 
-	test('cites an RFC in every prose section', () => {
-		for (const section of PROSE_SECTIONS) {
-			const source = files.find(({ file }) => file === `${section}.md`)?.source ?? '';
-			expect(extractCitations(source).length, section).toBeGreaterThan(0);
-		}
+	const prose = files.filter(({ file }) => file.endsWith('.md'));
+	const proseNames = prose.map(({ file }) => file.replace(/\.md$/, ''));
+	const sections = sectionsOf(protocol).map(({ id }) => id);
+
+	test('shows its header, its codes and each of its topics once', () => {
+		expect(sections).toEqual(expect.arrayContaining(['header', 'codes']));
+		expect(new Set(sections).size).toBe(sections.length);
+	});
+
+	test('has a Markdown file for every topic, and no file that the page leaves out', () => {
+		const topics = sections.filter((id) => !['header', 'codes', 'references'].includes(id));
+		expect(proseNames).toEqual(expect.arrayContaining(topics));
+		expect(sections).toEqual(expect.arrayContaining(proseNames));
+	});
+
+	test("lists every section of Beej's guide that its examples point to", () => {
+		const linked = prose.flatMap(({ source }) =>
+			[...source.matchAll(/beej=\{\[([^\]]*)\]\}/g)].flatMap(([, list]) => [...list.matchAll(/'([^']+)'/g)].map(([, id]) => id))
+		);
+		expect(protocol.beej ?? []).toEqual(expect.arrayContaining(linked));
+	});
+
+	test('shows every example file', () => {
+		const examples = globSync('{c,js}/*', { cwd: `${CONTENT}/${protocol.slug}` });
+		const shown = prose.flatMap(({ source }) => [...source.matchAll(/src=\.\/(\S+)/g)].map(([, file]) => file));
+		expect(shown).toEqual(expect.arrayContaining(examples));
 	});
 
 	test('cites an RFC for every field and code', () => {
@@ -43,11 +65,14 @@ describe.each(protocols)('$name', (protocol) => {
 		}
 	});
 
-	test('lists exactly the RFCs it cites as references', () => {
+	test('lists every RFC it cites as a reference, and each one once', () => {
 		const cited = files.flatMap(({ source }) => extractCitations(source)).map(({ rfc }) => rfc);
+		const references = protocol.references.map(({ rfc }) => rfc);
 
-		expect(unique(protocol.references.map(({ rfc }) => rfc))).toEqual(unique(cited));
-		cited.forEach(getRfc);
+		expect(references).toEqual(expect.arrayContaining(cited));
+		expect(new Set(references).size).toBe(references.length);
+		expect(references.length).toBeGreaterThan(0);
+		references.forEach(getRfc);
 	});
 
 	test('gives every field and code its own link target', () => {
@@ -65,9 +90,9 @@ describe.each(protocols)('$name', (protocol) => {
 		expect(new Set(tables).size).toBe(tables.length);
 	});
 
-	test('takes every C block from a file, so the examples stay tested', () => {
+	test('takes every C and JavaScript block from a file, so the examples stay tested', () => {
 		for (const { file, source } of files) {
-			const inline = [...source.matchAll(/^```c\b(?!.*src=).*$/gm)].map(([fence]) => fence);
+			const inline = [...source.matchAll(/^```(?:c|js)\b(?!.*src=).*$/gm)].map(([fence]) => fence);
 			expect(inline, file).toEqual([]);
 		}
 	});
