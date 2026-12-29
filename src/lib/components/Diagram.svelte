@@ -35,6 +35,12 @@
 		background: var(--panel);
 	}
 
+	@media (prefers-reduced-motion: no-preference) {
+		.drawing {
+			scroll-behavior: smooth;
+		}
+	}
+
 	figcaption {
 		max-width: var(--measure);
 		margin-top: 0.7rem;

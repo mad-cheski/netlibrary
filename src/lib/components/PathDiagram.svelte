@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { Citation } from '#lib/content/types.ts';
 	import Diagram from './Diagram.svelte';
+	import StepControls from './StepControls.svelte';
+	import { stepState } from './step-player.ts';
 
 	interface Link {
 		/** What the packet carries on this link. */
@@ -11,17 +13,28 @@
 		/** Devices in order. There is one more device than there are links. */
 		devices: { name: string; note?: string }[];
 		links: Link[];
+		/** A packet travels along the links, so the reader can play its way. */
+		packet?: boolean;
 		caption: string;
 		cites: Citation[];
 	}
 
-	let { devices, links, caption, cites }: Props = $props();
+	let { devices, links, packet = false, caption, cites }: Props = $props();
+
+	let current = $state<number>();
+	/** Each device is a step, together with the link that leaves it. */
+	const texts = $derived(
+		devices.map(({ name, note }, i) =>
+			[name, note, ...(links[i]?.rows ?? []).map(({ label, value }) => `${label} ${value}`)].filter(Boolean).join(', ')
+		)
+	);
 </script>
 
 <Diagram {caption} {cites}>
+	{#if packet}<StepControls steps={texts} bind:current />{/if}
 	<ol>
 		{#each devices as device, i (device.name)}
-			<li>
+			<li data-step={stepState(current, i)} aria-current={current === i ? 'step' : undefined}>
 				<div class="device">
 					<strong>{device.name}</strong>
 					{#if device.note}<span>{device.note}</span>{/if}
@@ -101,5 +114,46 @@
 		margin-left: -0.35rem;
 		background: var(--wire);
 		color: var(--sheet);
+	}
+
+	/* The packet on its way to the next device. */
+	[data-step='now'] dl::before {
+		content: '';
+		position: absolute;
+		left: -15px;
+		z-index: 1;
+		width: 26px;
+		height: 18px;
+		border: 3px solid var(--sheet);
+		background: var(--ink);
+		opacity: 0;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		[data-step='now'] dl::before {
+			animation: descend 1.8s 0.5s ease-in-out;
+		}
+
+		[data-step='now'] .changes dd {
+			animation: flash 0.5s 2 alternate;
+		}
+	}
+
+	@keyframes descend {
+		from {
+			top: 0;
+			opacity: 1;
+		}
+
+		to {
+			top: calc(100% - 18px);
+			opacity: 1;
+		}
+	}
+
+	@keyframes flash {
+		to {
+			background: var(--ink);
+		}
 	}
 </style>

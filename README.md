@@ -123,7 +123,7 @@ In Markdown: `<Cite rfc={791} section="3.1" />`. In `data.ts`: `{ rfc: 791, sect
 Every page has a `NestingDiagram`, which shows what the protocol is carried in. It calculates the
 payload sizes from the headers. For protocols made of lines of text, such as HTTP/1.1, use `TextMessageDiagram`.
 
-A `SequenceDiagram` can be played step by step. It works out the time for each step from the length of its text, so there is nothing to set.
+Diagrams that show something happening, such as `SequenceDiagram` and `WindowDiagram`, can be played step by step. The time for each step comes from its content, so there is nothing to set. Two diagrams are played only when asked to: `PathDiagram` with `packet`, if a packet travels along the links, and `EncapsulationDiagram` with `timeline`, if the parts follow each other in time.
 
 Text in diagrams can link to a field or a table row, so that a reader can look up a number: `[Type 8](#code-echo-request)`, or `[state](#table-client-states)` for a whole table. The
 build fails if the row does not exist.

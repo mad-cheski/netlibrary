@@ -6,6 +6,7 @@
 Before the request can leave, other protocols have to do their part. On a first visit, each one usually costs a trip to the other side and back.
 
 <EncapsulationDiagram
+	timeline
 	caption="The first request to a new site over HTTPS. Not to scale."
 	cites={[{ rfc: 9110, section: '4.3.2' }, { rfc: 9293, section: '3.5' }, { rfc: 9846, section: '2' }]}
 	parts={[

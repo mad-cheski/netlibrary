@@ -15,3 +15,9 @@ export function nextStep(current: number | undefined, count: number): number | u
 export function stepDuration(text: string): number {
 	return Math.max(MIN_DURATION_MS, plainText(text).length * MS_PER_CHARACTER);
 }
+
+/** Where a step stands while the diagram plays. */
+export function stepState(current: number | undefined, step: number): 'now' | 'ahead' | undefined {
+	if (current === undefined || step < current) return undefined;
+	return step === current ? 'now' : 'ahead';
+}

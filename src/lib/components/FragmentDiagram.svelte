@@ -2,6 +2,8 @@
 	import type { Citation } from '#lib/content/types.ts';
 	import { fragmentDatagram } from '#lib/packet/fragment.ts';
 	import Diagram from './Diagram.svelte';
+	import StepControls from './StepControls.svelte';
+	import { stepState } from './step-player.ts';
 
 	interface Props {
 		totalLength: number;
@@ -13,6 +15,10 @@
 	let { totalLength, mtu, caption, cites }: Props = $props();
 
 	const HEADER_BYTES = 20;
+	/** Time to follow a piece on its way down and read its three numbers. */
+	const STEP_MS = 4000;
+
+	let current = $state<number>();
 	const dataBytes = $derived(totalLength - HEADER_BYTES);
 	const fragments = $derived(fragmentDatagram(totalLength, mtu));
 	const percent = (bytes: number) => `${(bytes / dataBytes) * 100}%`;
@@ -20,26 +26,43 @@
 </script>
 
 <Diagram {caption} {cites} minWidth="34rem">
+	<StepControls
+		steps={fragments.map((_, i) => `Fragment ${i + 1}`)}
+		durations={fragments.map(() => STEP_MS)}
+		bind:current
+	/>
 	<p class="label">Original packet, {format(totalLength)} bytes ({HEADER_BYTES} header + {format(dataBytes)} data)</p>
-	<div class="bar original">Bytes 0 to {format(dataBytes - 1)}</div>
+	<div class="bar original">
+		{#if current !== undefined}
+			<div
+				class="piece"
+				style:left={percent(fragments[current].offsetBytes)}
+				style:width={percent(fragments[current].dataBytes)}
+			></div>
+		{/if}
+		<span>Bytes 0 to {format(dataBytes - 1)}</span>
+	</div>
 
 	<p class="label">Split for a link that carries at most {format(mtu)} bytes</p>
-	{#each fragments as fragment, i (fragment.offsetBytes)}
-		<div class="row">
-			<div
-				class="bar"
-				style:margin-left={percent(fragment.offsetBytes)}
-				style:width={percent(fragment.dataBytes)}
-			>
-				Fragment {i + 1}
-			</div>
-			<dl style:margin-left={i === fragments.length - 1 ? 'auto' : percent(fragment.offsetBytes)}>
-				<div><dt>Total length</dt><dd>{format(fragment.dataBytes + HEADER_BYTES)}</dd></div>
-				<div><dt>Offset</dt><dd>{fragment.offsetUnits}</dd></div>
-				<div><dt>MF</dt><dd>{fragment.moreFragments ? 1 : 0}</dd></div>
-			</dl>
-		</div>
-	{/each}
+	<ol>
+		{#each fragments as fragment, i (fragment.offsetBytes)}
+			<li class="row" data-step={stepState(current, i)} aria-current={current === i ? 'step' : undefined}>
+				<div
+					class="bar"
+					data-follow={current === i || undefined}
+					style:margin-left={percent(fragment.offsetBytes)}
+					style:width={percent(fragment.dataBytes)}
+				>
+					Fragment {i + 1}
+				</div>
+				<dl style:margin-left={i === fragments.length - 1 ? 'auto' : percent(fragment.offsetBytes)}>
+					<div><dt>Total length</dt><dd>{format(fragment.dataBytes + HEADER_BYTES)}</dd></div>
+					<div><dt>Offset</dt><dd>{fragment.offsetUnits}</dd></div>
+					<div><dt>MF</dt><dd>{fragment.moreFragments ? 1 : 0}</dd></div>
+				</dl>
+			</li>
+		{/each}
+	</ol>
 </Diagram>
 
 <style>
@@ -57,8 +80,26 @@
 	}
 
 	.original {
+		position: relative;
 		margin-bottom: 1.6rem;
 		background: var(--ink);
+	}
+
+	.original span {
+		position: relative;
+	}
+
+	/* The part of the packet that goes into the current fragment. */
+	.piece {
+		position: absolute;
+		inset-block: 0;
+		background: var(--wire);
+	}
+
+	ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
 
 	.row {
@@ -86,5 +127,28 @@
 	dd {
 		margin: 0;
 		font-family: var(--mono);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		[data-step='now'] .bar {
+			animation: drop 0.9s 0.3s ease-in backwards;
+		}
+
+		[data-step='now'] dl {
+			animation: fade-in 0.4s 1.2s backwards;
+		}
+	}
+
+	@keyframes drop {
+		from {
+			opacity: 0;
+			translate: 0 -4rem;
+		}
+	}
+
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+		}
 	}
 </style>

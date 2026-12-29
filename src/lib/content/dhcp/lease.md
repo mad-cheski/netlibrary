@@ -8,6 +8,7 @@
 A lease of 24 hours, if nobody answers the renewals. Normally the server answers the first one, and the count starts again.
 
 <EncapsulationDiagram
+	timeline
 	caption="The life of a lease, not to scale. The device asks for more time at half of it, long before it runs out."
 	cites={[{ rfc: 2131, section: '4.4.5' }]}
 	parts={[

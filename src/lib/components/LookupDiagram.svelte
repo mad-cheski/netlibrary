@@ -2,6 +2,8 @@
 	import type { Citation } from '#lib/content/types.ts';
 	import Diagram from './Diagram.svelte';
 	import LinkedText from './LinkedText.svelte';
+	import StepControls from './StepControls.svelte';
+	import { stepState } from './step-player.ts';
 
 	interface Step {
 		/** The server that is asked, such as "a root server". */
@@ -22,15 +24,18 @@
 
 	let { name, steps, caption, cites }: Props = $props();
 
+	let current = $state<number>();
+
 	/** The labels of the name, each with its dot. The last dot is the root. */
 	const labels = $derived([...name.split('.').map((label, i) => (i === 0 ? label : `.${label}`)), '.']);
 	const isKnown = (position: number, known: number) => position >= labels.length - known;
 </script>
 
 <Diagram {caption} {cites}>
+	<StepControls steps={steps.map(({ asked, answer, note }) => `Ask ${asked}. ${answer} ${note}`)} bind:current />
 	<ol>
 		{#each steps as { asked, known, answer, note }, i (i)}
-			<li>
+			<li data-step={stepState(current, i)} aria-current={current === i ? 'step' : undefined}>
 				<p class="asked">Ask {asked}</p>
 				<p class="name">
 					<span class="visually-hidden">It answers for {known === 1 ? 'the root, the last dot' : 'the end of the name'}:</span>
@@ -96,5 +101,30 @@
 	.answer p {
 		color: var(--ink-soft);
 		font-size: var(--text-small);
+	}
+
+	/* The question first, then the part of the name that the server knows, then its answer. */
+	@media (prefers-reduced-motion: no-preference) {
+		[data-step='now'] .known:not(:global(.visually-hidden)) {
+			animation: light-up 0.5s 0.6s backwards;
+		}
+
+		[data-step='now'] .answer {
+			animation: arrive 0.5s 1.3s backwards;
+		}
+	}
+
+	@keyframes light-up {
+		from {
+			background: var(--wire-tint);
+			color: var(--ink);
+		}
+	}
+
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			translate: -1rem 0;
+		}
 	}
 </style>

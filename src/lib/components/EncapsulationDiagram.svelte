@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { Citation, LayerId } from '#lib/content/types.ts';
 	import Diagram from './Diagram.svelte';
+	import StepControls from './StepControls.svelte';
+	import { stepState } from './step-player.ts';
 
 	interface Part {
 		label: string;
@@ -12,17 +14,33 @@
 
 	interface Props {
 		parts: Part[];
+		/** The parts follow each other in time, so the reader can play them. */
+		timeline?: boolean;
 		caption: string;
 		cites: Citation[];
 	}
 
-	let { parts, caption, cites }: Props = $props();
+	let { parts, timeline = false, caption, cites }: Props = $props();
+
+	/** How long a part of normal size takes to fill. Longer ones take longer, as in the drawing. */
+	const PART_MS = 1600;
+
+	let current = $state<number>();
+	const durations = $derived(parts.map(({ grow = 1 }) => grow * PART_MS));
 </script>
 
 <Diagram {caption} {cites} minWidth="36rem">
+	{#if timeline}<StepControls steps={parts.map(({ label, size }) => `${label}, ${size}`)} {durations} bind:current />{/if}
 	<ol>
 		{#each parts as part, i (i)}
-			<li data-layer={part.layer} style:flex-grow={part.grow ?? 1}>
+			<li
+				data-layer={part.layer}
+				data-step={stepState(current, i)}
+				aria-current={current === i ? 'step' : undefined}
+				data-follow={current === i || undefined}
+				style:flex-grow={part.grow ?? 1}
+				style:--duration="{durations[i]}ms"
+			>
 				<strong>{part.label}</strong>
 				<span>{part.size}</span>
 			</li>
@@ -55,5 +73,21 @@
 
 	span {
 		font-size: var(--text-small);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		[data-step='now'] {
+			animation: fill var(--duration) linear;
+		}
+	}
+
+	@keyframes fill {
+		from {
+			clip-path: inset(0 100% 0 0);
+		}
+
+		to {
+			clip-path: inset(0);
+		}
 	}
 </style>

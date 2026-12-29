@@ -6,6 +6,7 @@
 A page needs dozens of files. In HTTP/1.1, the answers on a connection come one after the other, and a slow one holds up the rest. Browsers open several connections to get around that.
 
 <EncapsulationDiagram
+	timeline
 	caption="HTTP/1.1, one connection. The small file waits for the large one."
 	cites={[{ rfc: 9112, section: '9.3.2' }]}
 	parts={[
@@ -17,6 +18,7 @@ A page needs dozens of files. In HTTP/1.1, the answers on a connection come one 
 HTTP/2 cuts the answers into [frames](#header) and mixes them. The [stream identifier](#field-stream) says which request each piece belongs to.
 
 <EncapsulationDiagram
+	timeline
 	caption="HTTP/2, one connection. The small file arrives first, even though it was requested second."
 	cites={[{ rfc: 9113, section: '1' }, { rfc: 9113, section: '5' }]}
 	parts={[

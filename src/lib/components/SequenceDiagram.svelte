@@ -2,7 +2,8 @@
 	import type { Citation } from '#lib/content/types.ts';
 	import Diagram from './Diagram.svelte';
 	import LinkedText from './LinkedText.svelte';
-	import { nextStep, stepDuration } from './step-player.ts';
+	import StepControls from './StepControls.svelte';
+	import { stepState } from './step-player.ts';
 
 	interface Step {
 		from: 'left' | 'right';
@@ -33,47 +34,12 @@
 			: [left, right].map((side) => stateLabel ?? `${side} is now in state`)
 	);
 
-	/** The step being shown, or undefined for the whole diagram. */
 	let current = $state<number>();
-	let playing = $state(false);
-	let playButton = $state<HTMLButtonElement>();
-
-	function advance() {
-		current = nextStep(current, steps.length);
-		if (current === undefined) playing = false;
-	}
-
-	function togglePlaying() {
-		playing = !playing;
-		if (current === undefined) advance();
-	}
-
-	function showNext() {
-		playing = false;
-		advance();
-		// The button that was pressed goes away at the end. Without this, keyboard users would lose their place.
-		if (current === undefined) playButton?.focus();
-	}
-
-	$effect(() => {
-		if (!playing || current === undefined) return;
-		const { message, note } = steps[current];
-		const timer = setTimeout(advance, stepDuration(`${message} ${note}`));
-		return () => clearTimeout(timer);
-	});
 </script>
 
 <Diagram {caption} {cites}>
 	{#if steps.length > 1}
-		<div class="controls">
-			<button type="button" bind:this={playButton} onclick={togglePlaying}>
-				{#if playing}Pause{:else if current === undefined}Play step by step{:else}Continue{/if}
-			</button>
-			{#if current !== undefined}
-				<button type="button" onclick={showNext}>{current === steps.length - 1 ? 'Show all' : 'Next step'}</button>
-				<span>{current + 1} of {steps.length}</span>
-			{/if}
-		</div>
+		<StepControls steps={steps.map(({ message, note }) => `${message}. ${note}`)} bind:current />
 	{/if}
 	<div class="heads" aria-hidden="true">
 		<span>{left}</span>
@@ -82,7 +48,8 @@
 	<ol>
 		{#each steps as step, i (i)}
 			<li
-				class={[step.from, step.stopped && 'stopped', current === i && 'now', current !== undefined && i > current && 'ahead']}
+				class={[step.from, step.stopped && 'stopped']}
+				data-step={stepState(current, i)}
 				aria-current={current === i ? 'step' : undefined}
 			>
 				<span class="visually-hidden">From {step.from === 'left' ? left : right}:</span>
@@ -105,32 +72,6 @@
 </Diagram>
 
 <style>
-	.controls {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.6rem;
-		margin-bottom: 1.1rem;
-		color: var(--ink-soft);
-		font-size: var(--text-small);
-	}
-
-	button {
-		padding: 0.25rem 0.8rem;
-		border: 2px solid var(--ink);
-		border-radius: 0;
-		background: transparent;
-		color: var(--ink);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
-	button:hover {
-		background: var(--ink);
-		color: var(--sheet);
-	}
-
 	.heads {
 		display: flex;
 		justify-content: space-between;
@@ -160,12 +101,7 @@
 		text-align: center;
 	}
 
-	/* Keeps its place, so that the diagram does not change size while it plays. */
-	.ahead {
-		opacity: 0.12;
-	}
-
-	.now {
+	[data-step='now'] {
 		background: var(--sheet);
 	}
 
@@ -239,7 +175,7 @@
 	}
 
 	/* The packet on its way. */
-	.now .arrow::before {
+	[data-step='now'] .arrow::before {
 		content: '';
 		position: absolute;
 		top: 50%;
@@ -253,15 +189,11 @@
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		li {
-			transition: opacity 0.3s;
-		}
-
-		.now .arrow::before {
+		[data-step='now'] .arrow::before {
 			animation: cross 1.4s ease-in-out;
 		}
 
-		.now.right .arrow::before {
+		.right[data-step='now'] .arrow::before {
 			animation-direction: reverse;
 		}
 	}
@@ -274,17 +206,6 @@
 
 		to {
 			left: calc(100% - 26px);
-			opacity: 1;
-		}
-	}
-
-	/* On paper there is nothing to play, and every step has to be visible. */
-	@media print {
-		.controls {
-			display: none;
-		}
-
-		.ahead {
 			opacity: 1;
 		}
 	}

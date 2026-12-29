@@ -6,6 +6,7 @@
 The IPv4 addresses stay the same from end to end. The MAC addresses change on every link, and the [time to live](#field-ttl) (TTL) drops at each router.
 
 <PathDiagram
+	packet
 	caption="One packet crossing two routers. Highlighted values changed since the previous link."
 	cites={[{ rfc: 791, section: '2.2' }, { rfc: 1812, section: '5.3.1' }]}
 	devices={[

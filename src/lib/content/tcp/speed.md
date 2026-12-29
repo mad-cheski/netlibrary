@@ -1,6 +1,6 @@
 <script>
 	import Cite from '#lib/components/Cite.svelte';
-	import EncapsulationDiagram from '#lib/components/EncapsulationDiagram.svelte';
+	import WindowDiagram from '#lib/components/WindowDiagram.svelte';
 </script>
 
 Two limits apply at the same time: what the receiver can take, and what the network in between can carry.
@@ -9,14 +9,18 @@ Two limits apply at the same time: what the receiver can take, and what the netw
 
 The receiver announces a [window](#field-window) of 4000 bytes, and its last acknowledgment was 1101. The sender can have at most 4000 bytes on the way.
 
-<EncapsulationDiagram
-	caption="The stream as the sender sees it. The two middle parts are the window. Each new acknowledgment moves the window to the right."
+<WindowDiagram
+	firstByte={101}
+	segmentBytes={1000}
+	segments={8}
+	caption="The stream as the sender sees it. Each new acknowledgment moves the window to the right."
 	cites={[{ rfc: 9293, section: '3.4' }, { rfc: 9293, section: '3.8.6' }]}
-	parts={[
-		{ label: 'Up to 1100', size: 'confirmed', grow: 1.1 },
-		{ label: '1101 to 3100', size: 'sent, not confirmed yet', layer: 'transport', grow: 2 },
-		{ label: '3101 to 5100', size: 'may be sent now', layer: 'transport', grow: 2 },
-		{ label: 'From 5101', size: 'must wait', grow: 1.1 }
+	steps={[
+		{ event: 'Half of the window is in use', note: '2000 bytes are on their way, and 2000 more may be sent.', confirmed: 1100, sent: 3100, limit: 5100 },
+		{ event: 'The sender uses the rest', note: 'Now 4000 bytes are on their way, so the sender has to stop and wait.', confirmed: 1100, sent: 5100, limit: 5100 },
+		{ event: 'Acknowledgment 2101 arrives', note: 'One segment is confirmed, and the window moves by the same amount.', confirmed: 2100, sent: 5100, limit: 6100 },
+		{ event: 'The sender goes on', note: 'It sends the segment that the window has just let in.', confirmed: 2100, sent: 6100, limit: 6100 },
+		{ event: 'Acknowledgment 4101 arrives', note: 'One acknowledgment can confirm several segments, and the window moves further.', confirmed: 4100, sent: 6100, limit: 8100 }
 	]}
 />
 
