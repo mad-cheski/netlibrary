@@ -30,6 +30,9 @@ Every push to `master` runs the type check, the tests, the C examples, the progr
 publishes the result at [netlibrary.mad-cheski.net](https://netlibrary.mad-cheski.net). Pull requests run the same checks
 without publishing. The steps are in `.github/workflows/site.yml`.
 
+The build also writes `sitemap.xml`, with every published page in both languages, and `robots.txt`. New protocols and programs are added on their own.
+A new page of another kind needs its address in `src/lib/content/sitemap.ts`. The tests fail if it is missing.
+
 ## Adding a protocol
 
 1. Run `npm run new -- igmp IGMP internet`.
