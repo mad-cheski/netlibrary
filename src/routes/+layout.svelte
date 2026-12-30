@@ -1,29 +1,63 @@
 <script lang="ts">
 	import '../app.css';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
-	import { PROGRAMS_PATH, PROTOCOLS_PATH } from '#lib/content/links.ts';
+	import LanguageLink from '#lib/components/LanguageLink.svelte';
+	import { PROGRAMS_PATH, PROTOCOLS_PATH, SITE_ORIGIN } from '#lib/content/links.ts';
+	import { provideLocale, useLink, useText } from '#lib/i18n/context.ts';
+	import { DEFAULT_LOCALE, languageTag, localeOf, localized, LOCALES, unlocalized } from '#lib/i18n/locales.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
-	const areas = [
-		{ title: 'Protocols', href: PROTOCOLS_PATH },
-		{ title: 'Programs', href: PROGRAMS_PATH }
-	];
+	const locale = $derived(localeOf(page.url.pathname));
+	provideLocale(() => locale);
+	const t = useText();
+	const link = useLink();
+
+	const areas = $derived([
+		{ title: t('Protocols'), href: link(PROTOCOLS_PATH) },
+		{ title: t('Programs'), href: link(PROGRAMS_PATH) }
+	]);
+
+	/** The English address of this page. A page that does not exist has no version in another language. */
+	const path = $derived(page.error ? '/' : unlocalized(page.url.pathname));
+	const otherLocales = $derived(LOCALES.filter(({ id }) => id !== locale));
+
+	/** The section in the address. Sections have the same ids in every language, so the reader stays in the same one. */
+	let hash = $state('');
+	afterNavigate(({ to }) => (hash = to?.url.hash ?? ''));
+
+	// The server writes the language in the page. This keeps it right when the reader moves to another language.
+	$effect(() => {
+		document.documentElement.lang = languageTag(locale);
+	});
 </script>
+
+<!-- Links within the page change only the hash. -->
+<svelte:window onhashchange={() => (hash = location.hash)} />
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	{#if !page.error}
+		{#each LOCALES as { id, tag } (id)}
+			<link rel="alternate" hreflang={tag} href="{SITE_ORIGIN}{localized(id, path)}" />
+		{/each}
+		<link rel="alternate" hreflang="x-default" href="{SITE_ORIGIN}{localized(DEFAULT_LOCALE, path)}" />
+	{/if}
 </svelte:head>
 
-<a class="skip" href="#content">Skip to content</a>
+<a class="skip" href="#content">{t('Skip to content')}</a>
 
 <header>
-	<a class="brand" href="/">Netlibrary</a>
-	<nav aria-label="Main">
+	<a class="brand" href={link('/')}>Netlibrary</a>
+	<nav aria-label={t('Main')}>
 		{#each areas as { title, href } (href)}
 			<a {href} aria-current={page.url.pathname.startsWith(href) ? 'true' : undefined}>{title}</a>
+		{/each}
+		{#each otherLocales as { id, name } (id)}
+			<LanguageLink locale={id} {name} href="{localized(id, path)}{hash}" />
 		{/each}
 	</nav>
 </header>
@@ -34,10 +68,11 @@
 
 <footer>
 	<p>
-		Netlibrary explains protocols in plain language. The RFCs are the authority: if this site and an
-		RFC disagree, trust the RFC.
+		{t(
+			'Netlibrary explains protocols in plain language. The RFCs are the authority: if this site and an RFC disagree, trust the RFC.'
+		)}
 	</p>
-	<p class="author">© 2026 by Lou Walecheski (<a href="https://github.com/mad-cheski" rel="author">github.com/mad-cheski</a>)</p>
+	<p class="author">{t('© 2026 by Lou Walecheski')} (<a href="https://github.com/mad-cheski" rel="author">github.com/mad-cheski</a>)</p>
 </footer>
 
 <style>

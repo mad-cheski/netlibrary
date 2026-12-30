@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Citation } from '#lib/content/types.ts';
+	import { useText } from '#lib/i18n/context.ts';
 	import Diagram from './Diagram.svelte';
 	import LinkedText from './LinkedText.svelte';
 	import StepControls from './StepControls.svelte';
@@ -23,6 +24,7 @@
 	}
 
 	let { name, steps, caption, cites }: Props = $props();
+	const t = useText();
 
 	let current = $state<number>();
 
@@ -32,13 +34,15 @@
 </script>
 
 <Diagram {caption} {cites}>
-	<StepControls steps={steps.map(({ asked, answer, note }) => `Ask ${asked}. ${answer} ${note}`)} bind:current />
+	<StepControls steps={steps.map(({ asked, answer, note }) => `${t('Ask {asked}', { asked })}. ${answer} ${note}`)} bind:current />
 	<ol>
 		{#each steps as { asked, known, answer, note }, i (i)}
 			<li data-step={stepState(current, i)} aria-current={current === i ? 'step' : undefined}>
-				<p class="asked">Ask {asked}</p>
+				<p class="asked">{t('Ask {asked}', { asked })}</p>
 				<p class="name">
-					<span class="visually-hidden">It answers for {known === 1 ? 'the root, the last dot' : 'the end of the name'}:</span>
+					<span class="visually-hidden">
+						{known === 1 ? t('It answers for the root, the last dot:') : t('It answers for the end of the name:')}
+					</span>
 					{#each labels as label, position (position)}
 						<span class={{ known: isKnown(position, known) }} aria-hidden={!isKnown(position, known)}>{label}</span>
 					{/each}

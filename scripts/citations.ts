@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Citation, Rfc } from '../src/lib/content/types.ts';
+import { TRANSLATED } from './translations.ts';
 
 export interface FoundCitation extends Citation {
 	file: string;
@@ -44,8 +45,9 @@ export function replacementProblem(
 	return undefined;
 }
 
+/** The English files. Translations have the same citations, which tests/translations.test.ts checks. */
 export function readContent(directory: string): { file: string; source: string }[] {
 	return readdirSync(directory, { recursive: true, encoding: 'utf8' })
-		.filter((file) => CONTENT_FILE.test(file))
+		.filter((file) => CONTENT_FILE.test(file) && !TRANSLATED.test(file))
 		.map((file) => ({ file, source: readFileSync(join(directory, file), 'utf8') }));
 }

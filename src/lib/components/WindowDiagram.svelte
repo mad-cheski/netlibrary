@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Citation } from '#lib/content/types.ts';
+	import { useText } from '#lib/i18n/context.ts';
 	import { segmentState, type SendWindow } from '#lib/packet/window.ts';
 	import Diagram from './Diagram.svelte';
 	import StepControls from './StepControls.svelte';
@@ -21,8 +22,9 @@
 	}
 
 	let { firstByte, segmentBytes, segments, steps, caption, cites }: Props = $props();
+	const t = useText();
 
-	const LABELS = { confirmed: 'confirmed', sent: 'sent', allowed: 'may be sent', waiting: 'must wait' };
+	const LABELS = { confirmed: 'confirmed', sent: 'sent', allowed: 'may be sent', waiting: 'must wait' } as const;
 
 	let current = $state<number>();
 	const step = $derived(steps[current ?? 0]);
@@ -50,8 +52,8 @@
 		<ol class="segments">
 			{#each cells as { start, end, state } (start)}
 				<li class={state} data-follow={(current !== undefined && start === step.confirmed + 1) || undefined}>
-					<strong>{start} to {end}</strong>
-					<span>{LABELS[state]}</span>
+					<strong>{t('{start} to {end}', { start, end })}</strong>
+					<span>{t(LABELS[state])}</span>
 				</li>
 			{/each}
 		</ol>
@@ -61,7 +63,7 @@
 			style:left={percent(step.confirmed + 1 - firstByte)}
 			style:width={percent(step.limit - step.confirmed)}
 		>
-			<span>Window</span>
+			<span>{t('Window')}</span>
 		</div>
 	</div>
 </Diagram>

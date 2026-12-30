@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { HeaderField } from '#lib/content/types.ts';
+	import { useLocale, useText } from '#lib/i18n/context.ts';
 	import { formatSize } from '#lib/packet/layout.ts';
 	import CiteList from './CiteList.svelte';
 
@@ -10,9 +11,11 @@
 	}
 
 	let { field, protocolName, value }: Props = $props();
+	const locale = useLocale();
+	const t = useText();
 
 	const facts = $derived(
-		[protocolName, formatSize(field), value === undefined ? undefined : `here: ${value}`]
+		[protocolName, formatSize(field, locale()), value === undefined ? undefined : t('here: {value}', { value })]
 			.filter((fact) => fact !== undefined)
 			.join(', ')
 	);

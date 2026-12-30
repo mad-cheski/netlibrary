@@ -1,0 +1,12 @@
+{
+	"Asks another computer for a sign of life and measures how long the answer takes, without administrator rights.": "Pede a outro computador um sinal de vida e mede quanto a resposta demora, sem direitos de administrador.",
+	"Ping": "Ping",
+	"What happens": "O que acontece",
+	"1. Find the address": "1. Encontrar o endereço",
+	"2. Open a socket for ICMP": "2. Abrir um socket para o ICMP",
+	"3. Get a good clock": "3. Escolher um bom relógio",
+	"4. Ask and measure": "4. Pedir e medir",
+	"5. Repeat and count": "5. Repetir e contar",
+	"Run it": "Rodar",
+	"What is missing": "O que falta"
+}

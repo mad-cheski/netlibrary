@@ -1,0 +1,12 @@
+{
+	"Downloads a page by writing the request by hand, with nothing between you and the text of HTTP.": "Baixa uma página escrevendo o pedido à mão, sem nada entre você e o texto do HTTP.",
+	"What happens": "O que acontece",
+	"1. Find the address": "1. Encontrar o endereço",
+	"2. Open the connection": "2. Abrir a conexão",
+	"3. Write the request": "3. Escrever o pedido",
+	"4. Send all of it": "4. Enviar tudo",
+	"5. Read the answer": "5. Ler a resposta",
+	"6. Put it together": "6. Juntar tudo",
+	"Run it": "Rodar",
+	"What is missing": "O que falta"
+}

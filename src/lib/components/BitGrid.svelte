@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { HeaderField } from '#lib/content/types.ts';
+	import { useText } from '#lib/i18n/context.ts';
 	import { layoutFields, ROW_BITS } from '#lib/packet/layout.ts';
 
 	interface Props {
@@ -16,6 +17,7 @@
 	}
 
 	let { fields, label, group, selected = $bindable(), scope, values, ruler = true }: Props = $props();
+	const t = useText();
 
 	const NARROW_BITS = 2;
 	const COMPACT_BITS = 10;
@@ -72,7 +74,9 @@
 				{:else}
 					<!-- Hidden from the field's accessible name, which would otherwise repeat it. -->
 					<span class="name" aria-hidden="true">
-						{stands ? `${stands} more rows like this one` : `${field.short ?? field.name}, continued`}
+						{stands
+							? t('{count} more rows like this one', { count: stands })
+							: t('{name}, continued', { name: field.short ?? field.name })}
 					</span>
 				{/if}
 			</label>

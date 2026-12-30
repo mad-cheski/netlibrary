@@ -1,0 +1,12 @@
+{
+	"The same request as in HTTP GET, inside a channel that nobody else can read, and with proof of who is on the other side.": "O mesmo pedido do HTTP GET, dentro de um canal que ninguém mais consegue ler, e com prova de quem está do outro lado.",
+	"What happens": "O que acontece",
+	"1. Open the channel": "1. Abrir o canal",
+	"2. Look at the certificates": "2. Olhar os certificados",
+	"3. See what was agreed": "3. Ver o que foi combinado",
+	"4. Write the request": "4. Escrever o pedido",
+	"5. Put it together": "5. Juntar tudo",
+	"Run it": "Rodar",
+	"When it says no": "Quando ele diz não",
+	"What is missing": "O que falta"
+}

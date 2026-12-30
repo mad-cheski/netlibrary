@@ -1,36 +1,40 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
 	import { BEEJ_URL } from '#lib/content/beej.ts';
-	import { LAYERS } from '#lib/content/layers.ts';
+	import { programsUsing, type Library } from '#lib/content/library.ts';
 	import { fieldAnchor, programPath } from '#lib/content/links.ts';
-	import { programsUsing } from '#lib/content/programs.ts';
-	import { getRfc } from '#lib/content/rfcs.ts';
+	import type { Prose } from '#lib/content/prose.ts';
+	import { getRfc, publicationDate } from '#lib/content/rfcs.ts';
 	import { sectionsOf } from '#lib/content/sections.ts';
 	import type { Protocol } from '#lib/content/types.ts';
+	import { useLink, useText } from '#lib/i18n/context.ts';
 	import { fieldOffsets, formatSize } from '#lib/packet/layout.ts';
 	import BeejLinks from './BeejLinks.svelte';
 	import BitGrid from './BitGrid.svelte';
 	import CiteList from './CiteList.svelte';
 	import CodeTable from './CodeTable.svelte';
-	import { addCopyButtons } from './copy-buttons.ts';
+	import { copyButtons } from './copy-buttons.ts';
 	import FieldDetail from './FieldDetail.svelte';
 	import LinkList from './LinkList.svelte';
 	import PageHeader from './PageHeader.svelte';
 	import ProseBlock from './ProseBlock.svelte';
 	import { resetScroll } from './reset-scroll.ts';
 
-	let { protocol }: { protocol: Protocol } = $props();
+	let { library, protocol, prose }: { library: Library; protocol: Protocol; prose: Prose } = $props();
+
+	const t = useText();
+	const link = useLink();
 
 	/** Id of the table row the address points to. CSS :target misses navigation from another page. */
 	let target = $state('');
 	afterNavigate(({ to }) => (target = to?.url.hash.slice(1) ?? ''));
 
-	const layer = $derived(LAYERS.find(({ id }) => id === protocol.layer));
+	const layer = $derived(library.layers.find(({ id }) => id === protocol.layer));
 	const sections = $derived(
-		sectionsOf(protocol).map((section) => ({ ...section, Prose: protocol.prose[section.id] }))
+		sectionsOf(protocol, library.locale).map((section) => ({ ...section, Prose: prose[section.id] }))
 	);
 	const programs = $derived(
-		programsUsing(protocol.slug).map(({ name, slug }) => ({ title: name, href: programPath(slug) }))
+		programsUsing(library, protocol.slug).map(({ name, slug }) => ({ title: name, href: link(programPath(slug)) }))
 	);
 	const offsets = $derived(fieldOffsets(protocol.header));
 
@@ -55,7 +59,7 @@
 			<div class="grid-width">
 				<BitGrid
 					fields={protocol.header}
-					label="{protocol.name} fields"
+					label={t('{name} fields', { name: protocol.name })}
 					group="header"
 					scope={protocol.slug}
 					bind:selected
@@ -65,24 +69,24 @@
 		<div class="detail" {@attach resetScroll(selected)}><FieldDetail {field} /></div>
 	</div>
 
-	<h3>All fields</h3>
+	<h3>{t('All fields')}</h3>
 	<div class="table-scroll">
 		<table>
 			<thead>
 				<tr>
-					<th scope="col">Field</th>
-					<th scope="col">Starts at bit</th>
-					<th scope="col">Size</th>
-					<th scope="col">Purpose</th>
-					<th scope="col">Source</th>
+					<th scope="col">{t('Field')}</th>
+					<th scope="col">{t('Starts at bit')}</th>
+					<th scope="col">{t('Size')}</th>
+					<th scope="col">{t('Purpose')}</th>
+					<th scope="col">{t('Source')}</th>
 				</tr>
 			</thead>
 			<tbody>
 				{#each protocol.header as row, i (row.id)}
 					<tr id={fieldAnchor(row.id)} class={{ 'is-target': target === fieldAnchor(row.id) }}>
 						<th scope="row">{row.name}{row.short && row.short === row.short.toUpperCase() ? ` (${row.short})` : ''}</th>
-						<td>{offsets[i] ?? 'Varies'}</td>
-						<td>{formatSize(row)}</td>
+						<td>{offsets[i] ?? t('Varies')}</td>
+						<td>{formatSize(row, library.locale)}</td>
 						<td>{row.summary}</td>
 						<td><CiteList cites={row.cites} /></td>
 					</tr>
@@ -99,12 +103,17 @@
 {/snippet}
 
 {#snippet referencesBlock()}
-	<p class="intro">This page is based on the documents below. Links in the text go to the exact section or page.</p>
+	<p class="intro">
+		{t('This page is based on the documents below. Links in the text go to the exact section or page.')}
+	</p>
 	<ul class="references">
 		{#each references as { rfc, role, title, published, replacedBy } (rfc)}
 			<li>
 				<a href="https://www.rfc-editor.org/rfc/rfc{rfc}.html">RFC {rfc}: {title}</a>
-				<p>{published}. {role}{replacedBy ? ` Replaced by RFC ${replacedBy}.` : ''}</p>
+				<p>
+					{publicationDate({ published }, library.locale)}. {role}
+					{replacedBy ? t('Replaced by RFC {rfc}.', { rfc: replacedBy }) : ''}
+				</p>
 			</li>
 		{/each}
 		{#each protocol.otherStandards ?? [] as { name, note } (name)}
@@ -112,28 +121,29 @@
 		{/each}
 	</ul>
 	{#if protocol.beej}
-		<h3>Further reading</h3>
+		<h3>{t('Further reading')}</h3>
 		<p class="intro">
-			<a href={BEEJ_URL}>Beej’s Guide to Network Programming</a>, by Brian “Beej Jorgensen” Hall, teaches sockets in C from
-			the beginning. These sections go well with this page:
+			<a href={BEEJ_URL}>Beej’s Guide to Network Programming</a>{t(
+				', by Brian “Beej Jorgensen” Hall, teaches sockets in C from the beginning. These sections go well with this page:'
+			)}
 		</p>
 		<BeejLinks sections={protocol.beej} />
 	{/if}
 {/snippet}
 
 <div class="page" data-layer={protocol.layer}>
-	{#if protocol.draft}<p class="draft">Draft. This page is not part of the published site.</p>{/if}
+	{#if protocol.draft}<p class="draft">{t('Draft. This page is not part of the published site.')}</p>{/if}
 	<PageHeader title={protocol.name} subtitle={protocol.fullName} summary={protocol.summary} striped={protocol.companion}>
-		{#if layer}<div><dt>Layer</dt><dd>{layer.position}, {layer.name.toLowerCase()}</dd></div>{/if}
+		{#if layer}<div><dt>{t('Layer')}</dt><dd>{layer.position}, {layer.name.toLowerCase()}</dd></div>{/if}
 		{#each protocol.facts as fact (fact.label)}
 			<div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>
 		{/each}
 		{#if programs.length > 0}
-			<div><dt>Programs that use it</dt><dd><LinkList links={programs} /></dd></div>
+			<div><dt>{t('Programs that use it')}</dt><dd><LinkList links={programs} /></dd></div>
 		{/if}
 	</PageHeader>
 
-	<article {@attach addCopyButtons}>
+	<article {@attach copyButtons(t)}>
 		{#each sections as { id, title, Prose } (id)}
 			<section {id}>
 				<h2>{title}</h2>

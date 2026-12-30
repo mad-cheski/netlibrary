@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import type { BeejSection } from '#lib/content/beej.ts';
+	import { useText } from '#lib/i18n/context.ts';
 	import BeejLinks from './BeejLinks.svelte';
 	import { codeLanguage, LANGUAGES } from './code-language.svelte.ts';
 
@@ -15,6 +16,7 @@
 
 	/** Code for the explanation above it, folded until the reader asks for it. */
 	let { title, c, js, beej = [] }: Props = $props();
+	const t = useText();
 
 	const id = $props.id();
 	const versions = $derived(
@@ -32,14 +34,14 @@
 
 <details>
 	<summary>
-		<span class="label">Implementation example</span>
+		<span class="label">{t('Implementation example')}</span>
 		<span class="title">{title}</span>
 		<span class="languages">{versions.map(({ name }) => name).join(', ')}</span>
 	</summary>
 	<div class="body">
 		{#if versions.length > 1}
 			<fieldset>
-				<legend class="visually-hidden">Language</legend>
+				<legend class="visually-hidden">{t('Language')}</legend>
 				{#each versions as version (version.id)}
 					<label class={{ 'is-selected': version.id === shown }}>
 						<input
@@ -60,7 +62,7 @@
 		{/each}
 		{#if beej.length > 0}
 			<div class="more">
-				<p>To learn more, in Beej’s Guide to Network Programming:</p>
+				<p>{t('To learn more, in Beej’s Guide to Network Programming:')}</p>
 				<BeejLinks sections={beej} />
 			</div>
 		{/if}

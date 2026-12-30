@@ -18,7 +18,8 @@
 		"test": "vitest run --exclude tests/c-examples.test.ts --exclude tests/programs.test.ts",
 		"test:c": "vitest run tests/c-examples.test.ts tests/programs.test.ts",
 		"check:citations": "node scripts/check-citations.ts",
-		"new": "node scripts/new-protocol.ts"
+		"new": "node scripts/new-protocol.ts",
+		"translated": "node scripts/mark-translated.ts"
 	},
 	"devDependencies": {
 		"@fontsource-variable/atkinson-hyperlegible-mono": "^6.0.0",

@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { Citation } from '#lib/content/types.ts';
+	import { useLocale, useText } from '#lib/i18n/context.ts';
+	import { languageTag } from '#lib/i18n/locales.ts';
 	import { fragmentDatagram } from '#lib/packet/fragment.ts';
 	import Diagram from './Diagram.svelte';
 	import StepControls from './StepControls.svelte';
@@ -13,6 +15,8 @@
 	}
 
 	let { totalLength, mtu, caption, cites }: Props = $props();
+	const locale = useLocale();
+	const t = useText();
 
 	const HEADER_BYTES = 20;
 	/** Time to follow a piece on its way down and read its three numbers. */
@@ -22,16 +26,22 @@
 	const dataBytes = $derived(totalLength - HEADER_BYTES);
 	const fragments = $derived(fragmentDatagram(totalLength, mtu));
 	const percent = (bytes: number) => `${(bytes / dataBytes) * 100}%`;
-	const format = (value: number) => value.toLocaleString('en-US');
+	const format = (value: number) => value.toLocaleString(languageTag(locale()));
 </script>
 
 <Diagram {caption} {cites} minWidth="34rem">
 	<StepControls
-		steps={fragments.map((_, i) => `Fragment ${i + 1}`)}
+		steps={fragments.map((_, i) => t('Fragment {number}', { number: i + 1 }))}
 		durations={fragments.map(() => STEP_MS)}
 		bind:current
 	/>
-	<p class="label">Original packet, {format(totalLength)} bytes ({HEADER_BYTES} header + {format(dataBytes)} data)</p>
+	<p class="label">
+		{t('Original packet, {total} bytes ({header} header + {data} data)', {
+			total: format(totalLength),
+			header: HEADER_BYTES,
+			data: format(dataBytes)
+		})}
+	</p>
 	<div class="bar original">
 		{#if current !== undefined}
 			<div
@@ -40,10 +50,10 @@
 				style:width={percent(fragments[current].dataBytes)}
 			></div>
 		{/if}
-		<span>Bytes 0 to {format(dataBytes - 1)}</span>
+		<span>{t('Bytes 0 to {last}', { last: format(dataBytes - 1) })}</span>
 	</div>
 
-	<p class="label">Split for a link that carries at most {format(mtu)} bytes</p>
+	<p class="label">{t('Split for a link that carries at most {mtu} bytes', { mtu: format(mtu) })}</p>
 	<ol>
 		{#each fragments as fragment, i (fragment.offsetBytes)}
 			<li class="row" data-step={stepState(current, i)} aria-current={current === i ? 'step' : undefined}>
@@ -53,11 +63,11 @@
 					style:margin-left={percent(fragment.offsetBytes)}
 					style:width={percent(fragment.dataBytes)}
 				>
-					Fragment {i + 1}
+					{t('Fragment {number}', { number: i + 1 })}
 				</div>
 				<dl style:margin-left={i === fragments.length - 1 ? 'auto' : percent(fragment.offsetBytes)}>
-					<div><dt>Total length</dt><dd>{format(fragment.dataBytes + HEADER_BYTES)}</dd></div>
-					<div><dt>Offset</dt><dd>{fragment.offsetUnits}</dd></div>
+					<div><dt>{t('Total length')}</dt><dd>{format(fragment.dataBytes + HEADER_BYTES)}</dd></div>
+					<div><dt>{t('Offset')}</dt><dd>{fragment.offsetUnits}</dd></div>
 					<div><dt>MF</dt><dd>{fragment.moreFragments ? 1 : 0}</dd></div>
 				</dl>
 			</li>

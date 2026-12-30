@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Citation } from '#lib/content/types.ts';
+	import { useText } from '#lib/i18n/context.ts';
 	import Diagram from './Diagram.svelte';
 	import StepControls from './StepControls.svelte';
 	import { stepState } from './step-player.ts';
@@ -20,6 +21,7 @@
 	}
 
 	let { devices, links, packet = false, caption, cites }: Props = $props();
+	const t = useText();
 
 	let current = $state<number>();
 	/** Each device is a step, together with the link that leaves it. */
@@ -44,7 +46,7 @@
 						{#each links[i].rows as row (row.label)}
 							<div class={{ changes: row.changes }}>
 								<dt>{row.label}</dt>
-								<dd>{row.value}{#if row.changes}<span class="visually-hidden"> (changed)</span>{/if}</dd>
+								<dd>{row.value}{#if row.changes}<span class="visually-hidden">{' '}{t('(changed)')}</span>{/if}</dd>
 							</div>
 						{/each}
 					</dl>

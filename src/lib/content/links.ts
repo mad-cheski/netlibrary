@@ -1,4 +1,6 @@
-/** Addresses inside the site, kept in one place so pages and search agree. */
+export const SITE_ORIGIN = 'https://netlibrary.mad-cheski.net';
+
+/** Addresses of the English pages, kept in one place so pages and search agree. localized() gives the others. */
 export const PROTOCOLS_PATH = '/protocols';
 export const PROGRAMS_PATH = '/programs';
 

@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, type Locale } from '#lib/i18n/locales.ts';
+import { translateUi } from '#lib/i18n/ui.ts';
 import type { HeaderField } from '../content/types';
 
 export const ROW_BITS = 32;
@@ -63,7 +65,7 @@ export function fieldOffsets(fields: readonly HeaderField[]): (number | null)[] 
 	});
 }
 
-export function formatSize(field: HeaderField): string {
-	if (field.bits === null) return field.size ?? 'Variable';
+export function formatSize(field: HeaderField, locale: Locale = DEFAULT_LOCALE): string {
+	if (field.bits === null) return field.size ?? translateUi(locale, 'Variable');
 	return field.bits === 1 ? '1 bit' : `${field.bits} bits`;
 }

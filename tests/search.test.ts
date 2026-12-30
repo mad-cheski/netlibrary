@@ -72,3 +72,52 @@ describe('search', () => {
 		expect(search(index, '   ')).toEqual([]);
 	});
 });
+
+describe('search on a translated page', () => {
+	const portuguese = buildSearchIndex(
+		[
+			{
+				slug: 'tcp',
+				name: 'TCP',
+				fullName: 'Transmission Control Protocol',
+				summary: 'Conexões confiáveis.',
+				header: [
+					{ id: 'offset', name: 'Tamanho do cabeçalho', aliases: ['Header length'], bits: 4, summary: '', detail: '', cites }
+				],
+				codeSection: {
+					title: 'Flags',
+					tables: [
+						{
+							title: '',
+							intro: '',
+							valueLabel: 'Valor',
+							codes: [
+								{ value: '0x02', name: 'Só SYN', aliases: ['SYN alone'], anchor: 'code-syn-alone', meaning: '', cites }
+							]
+						}
+					]
+				}
+			}
+		],
+		[],
+		'pt-br'
+	);
+	const linksTo = (query: string) => search(portuguese, query).map(({ href }) => href);
+
+	test('leads to pages in the same language, at the anchors of the English page', () => {
+		expect(linksTo('só syn')).toEqual(['/pt-br/protocols/tcp#code-syn-alone']);
+	});
+
+	test('finds text typed without its accents', () => {
+		expect(linksTo('cabecalho')).toEqual(['/pt-br/protocols/tcp#field-offset']);
+	});
+
+	test('finds the English names', () => {
+		expect(linksTo('header length')).toEqual(['/pt-br/protocols/tcp#field-offset']);
+		expect(linksTo('syn alone')).toEqual(['/pt-br/protocols/tcp#code-syn-alone']);
+	});
+
+	test('says in the same language where the entry is', () => {
+		expect(search(portuguese, 'cabeçalho')[0].context).toBe('Campo do TCP');
+	});
+});

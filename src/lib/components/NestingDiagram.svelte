@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { Citation, LayerId } from '#lib/content/types.ts';
+	import { useLocale, useText } from '#lib/i18n/context.ts';
+	import { languageTag } from '#lib/i18n/locales.ts';
 	import { payloadSizes, type Envelope } from '#lib/packet/nesting.ts';
 	import Diagram from './Diagram.svelte';
 	import LinkedText from './LinkedText.svelte';
@@ -24,12 +26,15 @@
 	}
 
 	let { rows, data, caption, cites }: Props = $props();
+	const locale = useLocale();
+	const t = useText();
 
 	const payloads = $derived(payloadSizes(rows, data.size));
 	const trailers = $derived(rows.filter(({ trailer }) => trailer).length);
 	/** Trailers of the rows inside this one. They are part of its payload. */
 	const trailersInside = (i: number) => rows.slice(i + 1).filter(({ trailer }) => trailer).length;
-	const bytes = (size: number) => `${size.toLocaleString('en-US')} ${size === 1 ? 'byte' : 'bytes'}`;
+	const bytes = (size: number) =>
+		size === 1 ? t('1 byte') : t('{count} bytes', { count: size.toLocaleString(languageTag(locale())) });
 </script>
 
 <Diagram {caption} {cites}>
@@ -38,7 +43,7 @@
 			<li data-layer={layer} style:--depth={i} style:--inside={trailersInside(i)}>
 				<div class="header"><strong>{name}</strong><span>{bytes(header)}</span></div>
 				<div class={['payload', i === rows.length - 1 && 'innermost']}>
-					<strong>{i === rows.length - 1 ? data.label : 'Payload'}</strong><span>{bytes(payloads[i])}</span>
+					<strong>{i === rows.length - 1 ? data.label : t('Payload')}</strong><span>{bytes(payloads[i])}</span>
 				</div>
 				{#if trailer}
 					<div class="header trailer"><strong>{trailerName ?? 'FCS'}</strong><span>{bytes(trailer)}</span></div>
@@ -133,6 +138,17 @@
 
 		.trailer {
 			grid-column: 3;
+		}
+
+		.header,
+		.payload {
+			padding-inline: 0.5rem;
+			overflow-wrap: anywhere;
+		}
+
+		strong {
+			font-size: var(--text-small);
+			hyphens: auto;
 		}
 
 		p {

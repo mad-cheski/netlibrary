@@ -7,6 +7,8 @@ Documented so far: Ethernet and ARP (layer 2), IPv4, IPv6, ICMP and ICMPv6 (laye
 
 The "Programs" section explains small, complete programs in C and JavaScript, step by step.
 
+The site is in English, and each page has a Brazilian Portuguese version under `/pt-br`.
+
 ## Commands
 
 Needs Node 22.18 or newer. Run `npm install` once before anything else.
@@ -19,6 +21,7 @@ Needs Node 22.18 or newer. Run `npm install` once before anything else.
 | `npm run test:c`                     | Optional: checks the C examples and runs the programs on your machine (needs a C compiler and `openssl`) |
 | `npm run check`                      | Checks types                                              |
 | `npm run check:citations`            | Checks online that cited RFC sections and linked sections of Beej's Guide exist, and that the RFCs are current |
+| `npm run translated -- <file>`       | Marks a Portuguese file as up to date with the English one |
 | `npm run build`                      | Writes the static site to `build/`                        |
 
 ## Publishing
@@ -34,7 +37,8 @@ without publishing. The steps are in `.github/workflows/site.yml`.
    - `data.ts`: summary, header fields, code tables and references
    - `origin.md`, `concept.md` and one file for each topic, such as `packet.md`: the text
 3. Add any new RFC to `src/lib/content/rfcs.ts`.
-4. Remove `draft: true` from `data.ts` and run `npm test`.
+4. Translate it, as explained in "Translating" below.
+5. Remove `draft: true` from `data.ts` and run `npm test`.
 
 The list of protocols, side menu, search and home page find the folder on their own. While it is a draft, the page
 shows up in `npm run dev` but not in the published site.
@@ -115,6 +119,24 @@ A step shows lines of the real file, by number:
 
 Together, the steps must show every line once, and the section "Run it" shows the whole file. When you change a program, update the line numbers. `npm test` says which
 ones are wrong. Add a test that runs the program to `tests/programs.test.ts`.
+
+## Translating
+
+English is the original. The Portuguese text is in the same folder, and the tests fail if a published page has any text without a translation.
+
+| English         | Portuguese                                                              |
+| --------------- | ----------------------------------------------------------------------- |
+| `opening.md`    | `opening.pt-br.md`, with the same code, citations and links             |
+| `data.ts`       | `pt-br.json`, which pairs each English text with its translation        |
+| `layers.ts`, `sockets.ts` | `src/lib/content/pt-br.json`                                  |
+| Buttons, titles and labels | `src/lib/i18n/ui.pt-br.ts`. In a component: `t('Copy')`      |
+
+Links to other pages start with `/pt-br`, as in `/pt-br/protocols/tcp#opening`. The part after `#` stays in English in both languages.
+
+The first line of each `.pt-br.md` file says which version of the English text it translates. After you change `opening.md`, `npm test` reports that its
+translation is out of date. Update `opening.pt-br.md`, then run `npm run translated -- src/lib/content/tcp/opening.pt-br.md`. To correct only the Portuguese, just edit it.
+
+Code, titles of RFCs, and names that tools show, such as "Echo request", stay in English. A name in a code table is translated only if `pt-br.json` has it.
 
 ## Citing an RFC
 

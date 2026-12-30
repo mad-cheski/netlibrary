@@ -1,0 +1,13 @@
+{
+	"Finds the address of a name by building the question byte by byte and sending it in one UDP datagram.": "Descobre o endereço de um nome montando a pergunta byte por byte e enviando-a em um datagrama UDP.",
+	"DNS lookup": "Busca no DNS",
+	"What happens": "O que acontece",
+	"1. Write the question": "1. Escrever a pergunta",
+	"2. Open a socket": "2. Abrir um socket",
+	"3. Recognize the answer": "3. Reconhecer a resposta",
+	"4. Ask, and ask again": "4. Perguntar, e perguntar de novo",
+	"5. Read the addresses": "5. Ler os endereços",
+	"6. Put it together": "6. Juntar tudo",
+	"Run it": "Rodar",
+	"What is missing": "O que falta"
+}

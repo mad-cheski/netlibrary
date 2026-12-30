@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { plainText } from '#lib/content/linked-text.ts';
+	import { useText } from '#lib/i18n/context.ts';
 	import { nextStep, stepDuration } from './step-player.ts';
 
 	interface Props {
@@ -12,6 +13,7 @@
 	}
 
 	let { steps, durations = steps.map(stepDuration), current = $bindable() }: Props = $props();
+	const t = useText();
 
 	let playing = $state(false);
 	/** Stopped halfway through a step, so its movement stops too. */
@@ -75,16 +77,16 @@
 
 <div class={['controls', paused && 'paused']} bind:this={controls}>
 	<button type="button" bind:this={playButton} onclick={playing ? pause : play}>
-		{#if playing}Pause{:else if current === undefined}Play step by step{:else}Continue{/if}
+		{playing ? t('Pause') : current === undefined ? t('Play step by step') : t('Continue')}
 	</button>
 	{#if current !== undefined}
 		<button type="button" bind:this={nextButton} onclick={showNext}>
-			{current === steps.length - 1 ? 'Finish' : 'Next step'}
+			{current === steps.length - 1 ? t('Finish') : t('Next step')}
 		</button>
 	{/if}
 	<span role="status">
 		{#if current !== undefined}
-			{current + 1} of {steps.length}<span class="visually-hidden">: {plainText(steps[current])}</span>
+			{t('{current} of {count}', { current: current + 1, count: steps.length })}<span class="visually-hidden">: {plainText(steps[current])}</span>
 		{/if}
 	</span>
 </div>

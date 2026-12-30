@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import { useText } from '#lib/i18n/context.ts';
 	import type { NavGroup } from './nav.ts';
 	import { readingSection } from './reading-section.ts';
 
@@ -12,6 +13,7 @@
 	}
 
 	let { label, index, groups }: Props = $props();
+	const t = useText();
 
 	const current = $derived(page.url.pathname);
 	const sections = $derived(groups.flatMap(({ items }) => items).find(({ href }) => href === current)?.sections ?? []);
@@ -55,7 +57,7 @@
 
 <nav aria-label={label}>
 	<button type="button" aria-expanded={open} aria-controls="wiki-nav" onclick={() => (open = !open)}>
-		{open ? 'Hide contents' : 'Show contents'}
+		{open ? t('Hide contents') : t('Show contents')}
 	</button>
 	<div id="wiki-nav" class={['list', open && 'open']}>
 		<a class="all" href={index.href} aria-current={current === index.href ? 'page' : undefined}>{index.title}</a>

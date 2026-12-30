@@ -1,0 +1,13 @@
+{
+	"Two programs that talk to each other: one waits for connections, and the other sends lines and gets them back.": "Dois programas que conversam entre si: um espera por conexões, e o outro envia linhas e as recebe de volta.",
+	"Echo server and client": "Servidor e cliente de eco",
+	"What happens": "O que acontece",
+	"1. Reserve a port": "1. Reservar uma porta",
+	"2. Wait for a client": "2. Esperar por um cliente",
+	"3. Send everything back": "3. Devolver tudo",
+	"4. Connect to the server": "4. Conectar ao servidor",
+	"5. Get the whole line back": "5. Receber a linha inteira de volta",
+	"6. Read what you type": "6. Ler o que você digita",
+	"Run it": "Rodar",
+	"What is missing": "O que falta"
+}

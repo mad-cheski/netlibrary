@@ -1,6 +1,7 @@
 <script lang="ts">
-	import type { CodeTable } from '#lib/content/types.ts';
+	import type { Code, CodeTable } from '#lib/content/types.ts';
 	import { codeAnchor, tableAnchor } from '#lib/content/links.ts';
+	import { useText } from '#lib/i18n/context.ts';
 	import CiteList from './CiteList.svelte';
 
 	interface Props {
@@ -10,23 +11,26 @@
 	}
 
 	let { table, target }: Props = $props();
+	const t = useText();
+
+	const anchorOf = (code: Code) => code.anchor ?? codeAnchor(code.name);
 </script>
 
-<h3 id={tableAnchor(table.title)}>{table.title}</h3>
+<h3 id={table.anchor ?? tableAnchor(table.title)}>{table.title}</h3>
 <p class="intro">{table.intro}</p>
 <div class="scroll">
 	<table>
 		<thead>
 			<tr>
 				<th scope="col">{table.valueLabel}</th>
-				<th scope="col">Name</th>
-				<th scope="col">Meaning</th>
-				<th scope="col">Source</th>
+				<th scope="col">{t('Name')}</th>
+				<th scope="col">{t('Meaning')}</th>
+				<th scope="col">{t('Source')}</th>
 			</tr>
 		</thead>
 		<tbody>
 			{#each table.codes as code (code.name)}
-				<tr id={codeAnchor(code.name)} class={{ deprecated: code.deprecated, 'is-target': target === codeAnchor(code.name) }}>
+				<tr id={anchorOf(code)} class={{ deprecated: code.deprecated, 'is-target': target === anchorOf(code) }}>
 					<td class="value">{code.value}</td>
 					<th scope="row">{code.name}</th>
 					<td>{code.meaning}</td>

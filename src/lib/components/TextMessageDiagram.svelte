@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Citation } from '#lib/content/types.ts';
+	import { useText } from '#lib/i18n/context.ts';
 	import Diagram from './Diagram.svelte';
 	import LinkedText from './LinkedText.svelte';
 
@@ -18,13 +19,14 @@
 	}
 
 	let { lines, caption, cites }: Props = $props();
+	const t = useText();
 </script>
 
 <Diagram {caption} {cites}>
 	<ol>
 		{#each lines as { text, note }, i (i)}
 			<li>
-				{#if text === undefined}<span class="line empty">empty line</span>{:else}<code class="line">{text}</code>{/if}
+				{#if text === undefined}<span class="line empty">{t('empty line')}</span>{:else}<code class="line">{text}</code>{/if}
 				<span class="note"><LinkedText text={note} /></span>
 			</li>
 		{/each}

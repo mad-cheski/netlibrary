@@ -1,4 +1,3 @@
-import type { Component } from 'svelte';
 import type { BeejSection } from './beej';
 
 /** Points at the exact place in an RFC that supports a statement. */
@@ -39,6 +38,8 @@ export interface HeaderField {
 	summary: string;
 	detail: string;
 	cites: Citation[];
+	/** Other names that search finds, such as the English one on a translated page. */
+	aliases?: string[];
 }
 
 /** One row of a flags, opcodes or message types table. */
@@ -48,6 +49,10 @@ export interface Code {
 	meaning: string;
 	cites: Citation[];
 	deprecated?: boolean;
+	/** Other names that search finds, such as the English one on a translated page. */
+	aliases?: string[];
+	/** Id of its row, if it does not come from the name. */
+	anchor?: string;
 }
 
 export interface CodeTable {
@@ -55,6 +60,8 @@ export interface CodeTable {
 	valueLabel: string;
 	intro: string;
 	codes: Code[];
+	/** Id of its title, if it does not come from the title. */
+	anchor?: string;
 }
 
 export interface Reference {
@@ -100,11 +107,17 @@ export interface ProtocolData {
 export interface Protocol extends ProtocolData {
 	/** Name of the content folder, used in the address of the page. */
 	slug: string;
-	/** Its Markdown files, by name without the extension. */
-	prose: Record<string, Component>;
 }
 
 export type SocketId = 'stream' | 'datagram';
+
+export interface Socket {
+	id: SocketId;
+	name: string;
+	/** What the program passes to socket(). */
+	constant: string;
+	description: string;
+}
 
 /** Everything about a program except its prose. */
 export interface ProgramData {
@@ -127,6 +140,4 @@ export interface ProgramData {
 export interface Program extends ProgramData {
 	/** Name of its folder, used in the address of the page. */
 	slug: string;
-	/** Its Markdown files, by name without the extension. */
-	prose: Record<string, Component>;
 }

@@ -1,0 +1,18 @@
+{
+	"Link": "Enlace",
+	"Layer 2": "Camada 2",
+	"Delivery between devices on the same local network.": "Entrega entre dispositivos da mesma rede local.",
+	"Network": "Rede",
+	"Layer 3": "Camada 3",
+	"Delivery across networks, from the first host to the last.": "Entrega entre redes, do primeiro host ao último.",
+	"Transport": "Transporte",
+	"Layer 4": "Camada 4",
+	"Delivery between programs, once a packet has reached the right host.": "Entrega entre programas, depois que um pacote chegou ao host certo.",
+	"Application": "Aplicação",
+	"Layer 7": "Camada 7",
+	"Services that programs use, such as finding an address by its name.": "Serviços que os programas usam, como achar um endereço pelo nome.",
+	"Streams": "Streams",
+	"A connection. The bytes arrive in order and none is missing, but nothing marks where a message ends.": "Uma conexão. Os bytes chegam em ordem e nenhum falta, mas nada marca onde uma mensagem termina.",
+	"Datagrams": "Datagramas",
+	"Separate messages. Each one arrives whole or not at all, and the program has to deal with the loss.": "Mensagens separadas. Cada uma chega inteira ou não chega, e o programa precisa lidar com a perda."
+}

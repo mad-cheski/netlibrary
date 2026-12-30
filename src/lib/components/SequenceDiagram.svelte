@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Citation } from '#lib/content/types.ts';
+	import { useText } from '#lib/i18n/context.ts';
 	import Diagram from './Diagram.svelte';
 	import LinkedText from './LinkedText.svelte';
 	import StepControls from './StepControls.svelte';
@@ -27,11 +28,12 @@
 	}
 
 	let { left, right, steps, stateLabel, caption, cites }: Props = $props();
+	const t = useText();
 
 	const stateLabels = $derived(
 		Array.isArray(stateLabel)
 			? stateLabel
-			: [left, right].map((side) => stateLabel ?? `${side} is now in state`)
+			: [left, right].map((side) => stateLabel ?? t('{side} is now in state', { side }))
 	);
 
 	let current = $state<number>();
@@ -52,7 +54,7 @@
 				data-step={stepState(current, i)}
 				aria-current={current === i ? 'step' : undefined}
 			>
-				<span class="visually-hidden">From {step.from === 'left' ? left : right}:</span>
+				<span class="visually-hidden">{t('From {side}:', { side: step.from === 'left' ? left : right })}</span>
 				<strong><LinkedText text={step.message} /></strong>
 				<span class="arrow" aria-hidden="true"></span>
 				<span class="note"><LinkedText text={step.note} /></span>

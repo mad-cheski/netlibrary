@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, languageTag, type Locale } from '#lib/i18n/locales.ts';
 import type { Citation, Rfc } from './types';
 
 const RFCS: readonly Rfc[] = [
@@ -127,6 +128,20 @@ export function getRfc(number: number): Rfc {
 		throw new Error(`RFC ${number} is cited but missing from src/lib/content/rfcs.ts`);
 	}
 	return rfc;
+}
+
+const MONTHS = [
+	'January', 'February', 'March', 'April', 'May', 'June',
+	'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+/** When an RFC was published, such as "September 1981", in the language of the reader. */
+export function publicationDate({ published }: Pick<Rfc, 'published'>, locale: Locale): string {
+	if (locale === DEFAULT_LOCALE) return published;
+	const [month, year] = published.split(' ');
+	const date = new Date(Date.UTC(Number(year), MONTHS.indexOf(month)));
+	const text = date.toLocaleDateString(languageTag(locale), { month: 'long', year: 'numeric', timeZone: 'UTC' });
+	return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export function citationAnchor({ section, page }: Citation): string {

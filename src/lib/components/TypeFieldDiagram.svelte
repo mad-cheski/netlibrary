@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Citation, LayerId } from '#lib/content/types.ts';
+	import { useText } from '#lib/i18n/context.ts';
 	import Diagram from './Diagram.svelte';
 	import LinkedText from './LinkedText.svelte';
 
@@ -19,19 +20,20 @@
 	}
 
 	let { examples, caption, cites }: Props = $props();
+	const t = useText();
 
 	/** Smallest EtherType. Anything below it is a length. */
 	const ETHERTYPE_MIN = 0x0600;
 
 	const branches = $derived([
 		{
-			answer: 'Yes: it is an EtherType',
-			meaning: 'The number says which protocol comes next.',
+			answer: t('Yes: it is an EtherType'),
+			meaning: t('The number says which protocol comes next.'),
 			examples: examples.filter(({ value }) => value >= ETHERTYPE_MIN)
 		},
 		{
-			answer: 'No: it is a length',
-			meaning: 'The number says how many bytes of data come next.',
+			answer: t('No: it is a length'),
+			meaning: t('The number says how many bytes of data come next.'),
 			examples: examples.filter(({ value }) => value < ETHERTYPE_MIN)
 		}
 	]);
@@ -41,12 +43,14 @@
 
 <Diagram {caption} {cites}>
 	<ol class="frame" data-layer="link">
-		<li class="skipped"><strong>MAC addresses</strong><span>12 bytes, skipped</span></li>
-		<li class="read"><strong>Type or length</strong><span>2 bytes, read now</span></li>
-		<li class="rest"><strong>Rest of the frame</strong><span>not read yet</span></li>
+		<li class="skipped"><strong>{t('MAC addresses')}</strong><span>{t('12 bytes, skipped')}</span></li>
+		<li class="read"><strong>{t('Type or length')}</strong><span>{t('2 bytes, read now')}</span></li>
+		<li class="rest"><strong>{t('Rest of the frame')}</strong><span>{t('not read yet')}</span></li>
 	</ol>
 	<div class="arrow" aria-hidden="true"></div>
-	<p class="question">Is this number {hex(ETHERTYPE_MIN)} ({ETHERTYPE_MIN}) or more?</p>
+	<p class="question">
+		{t('Is this number {hex} ({decimal}) or more?', { hex: hex(ETHERTYPE_MIN), decimal: ETHERTYPE_MIN })}
+	</p>
 
 	<div class="branches">
 		{#each branches as branch (branch.answer)}
@@ -56,7 +60,7 @@
 				<ul>
 					{#each branch.examples as example (example.value)}
 						<li>
-							<p class="if">If it reads <b>{hex(example.value)}</b> ({example.value})</p>
+							<p class="if">{t('If it reads')} <b>{hex(example.value)}</b> ({example.value})</p>
 							<div class="strip">
 								<span class="value" data-layer="link">{hex(example.value)}</span>
 								{#each example.next as part (part.label)}
